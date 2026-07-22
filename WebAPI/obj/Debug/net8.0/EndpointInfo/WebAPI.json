@@ -1,0 +1,475 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "WebAPI",
+    "version": "1.0"
+  },
+  "paths": {
+    "/pacientes/{id}": {
+      "get": {
+        "tags": [
+          "WebAPI"
+        ],
+        "operationId": "GetPaciente",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PacienteDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "WebAPI"
+        ],
+        "operationId": "DeletePaciente",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/pacientes": {
+      "get": {
+        "tags": [
+          "WebAPI"
+        ],
+        "operationId": "GetAllPacientes",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PacienteDTO"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "WebAPI"
+        ],
+        "operationId": "AddPaciente",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PacienteCreacionDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PacienteDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "WebAPI"
+        ],
+        "operationId": "UpdatePaciente",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PacienteDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/pacientes/criteria": {
+      "get": {
+        "tags": [
+          "WebAPI"
+        ],
+        "operationId": "GetPacientesByCriteria",
+        "parameters": [
+          {
+            "name": "texto",
+            "in": "query",
+            "required": true,
+            "style": "form",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/especialidades": {
+      "get": {
+        "tags": [
+          "WebAPI"
+        ],
+        "operationId": "GetAllEspecialidades",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EspecialidadDTO"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/medicos/{nroMatricula}": {
+      "get": {
+        "tags": [
+          "WebAPI"
+        ],
+        "operationId": "GetMedico",
+        "parameters": [
+          {
+            "name": "nroMatricula",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MedicoDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "WebAPI"
+        ],
+        "operationId": "DeleteMedico",
+        "parameters": [
+          {
+            "name": "nroMatricula",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/medicos": {
+      "get": {
+        "tags": [
+          "WebAPI"
+        ],
+        "operationId": "GetAllMedicos",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MedicoDTO"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "WebAPI"
+        ],
+        "operationId": "AddMedico",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MedicoDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MedicoDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "WebAPI"
+        ],
+        "operationId": "UpdateMedico",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MedicoDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/medicos/criteria": {
+      "get": {
+        "tags": [
+          "WebAPI"
+        ],
+        "operationId": "GetMedicosByCriteria",
+        "parameters": [
+          {
+            "name": "texto",
+            "in": "query",
+            "required": true,
+            "style": "form",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "EspecialidadDTO": {
+        "type": "object",
+        "properties": {
+          "idEspecialidad": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nombreEspecialidad": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "MedicoDTO": {
+        "type": "object",
+        "properties": {
+          "nombreMedico": {
+            "type": "string",
+            "nullable": true
+          },
+          "apellidoMedico": {
+            "type": "string",
+            "nullable": true
+          },
+          "nroMatricula": {
+            "type": "string",
+            "nullable": true
+          },
+          "telefonoMedico": {
+            "type": "string",
+            "nullable": true
+          },
+          "especialidad": {
+            "$ref": "#/components/schemas/EspecialidadDTO"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PacienteCreacionDTO": {
+        "type": "object",
+        "properties": {
+          "nombrePaciente": {
+            "type": "string",
+            "nullable": true
+          },
+          "apellidoPaciente": {
+            "type": "string",
+            "nullable": true
+          },
+          "direccionPaciente": {
+            "type": "string",
+            "nullable": true
+          },
+          "telefonoPaciente": {
+            "type": "string",
+            "nullable": true
+          },
+          "emailPaciente": {
+            "type": "string",
+            "nullable": true
+          },
+          "fechaNacPaciente": {
+            "type": "string",
+            "nullable": true
+          },
+          "dniPaciente": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PacienteDTO": {
+        "type": "object",
+        "properties": {
+          "idPaciente": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nombrePaciente": {
+            "type": "string",
+            "nullable": true
+          },
+          "apellidoPaciente": {
+            "type": "string",
+            "nullable": true
+          },
+          "direccionPaciente": {
+            "type": "string",
+            "nullable": true
+          },
+          "telefonoPaciente": {
+            "type": "string",
+            "nullable": true
+          },
+          "emailPaciente": {
+            "type": "string",
+            "nullable": true
+          },
+          "fechaNacPaciente": {
+            "type": "string",
+            "nullable": true
+          },
+          "dniPaciente": {
+            "type": "string",
+            "nullable": true
+          },
+          "fechaAltaPaciente": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

@@ -1,0 +1,149 @@
+﻿using Data;
+using Domain.Model;
+using DTOs;
+
+namespace Application.Services
+{
+    public class MedicoService : IMedicoService
+    {
+        private readonly IMedicoRepository medicoRepository;
+        private readonly IEspecialidadRepository especialidadRepository;
+
+        public MedicoService(IMedicoRepository medicoRepository, IEspecialidadRepository especialidadRepository)
+        {
+            this.medicoRepository = medicoRepository;
+            this.especialidadRepository = especialidadRepository;
+        }
+
+        public async Task<MedicoDTO> AddAsync(MedicoDTO dto)
+        {
+            // valido que la matricula no este duplicada
+            if (await medicoRepository.MatExistsAsync(dto.NroMatricula))
+            {
+                throw new ArgumentException($"Ya existe un médico registrado con la matrícula '{dto.NroMatricula}'.");
+            }
+
+            // valido que la especialidad exista
+            var especialidades = await especialidadRepository.GetAllAsync();
+            var especialidadModel = especialidades.FirstOrDefault(e => e.IdEspecialidad == dto.Especialidad.IdEspecialidad);
+            if (especialidadModel == null)
+            {
+                throw new ArgumentException("La especialidad ingresada no existe en el sistema.");
+            }
+ 
+
+            // Crear el objeto de dominio Especialidad
+            var especialidad = new Especialidad(especialidadModel.IdEspecialidad, especialidadModel.NombreEspecialidad);
+
+            // Crear el objeto de dominio Medico
+            Medico medico = new Medico(
+                dto.NroMatricula,
+                dto.NombreMedico,
+                dto.ApellidoMedico,
+                dto.TelefonoMedico,
+                especialidad
+            );
+
+            await medicoRepository.AddAsync(medico);
+
+            // Retornar el DTO completo
+            return new MedicoDTO
+            {
+                NroMatricula = medico.NroMatricula,
+                NombreMedico = medico.NombreMedico,
+                ApellidoMedico = medico.ApellidoMedico,
+                TelefonoMedico = medico.TelefonoMedico,
+                Especialidad = new EspecialidadDTO
+                {
+                    IdEspecialidad = especialidad.IdEspecialidad,
+                    NombreEspecialidad = especialidad.NombreEspecialidad
+                }
+            };
+        }
+
+        public async Task<bool> DeleteAsync(string nroMatricula)
+        {
+            return await medicoRepository.DeleteAsync(nroMatricula);
+        }
+
+        public async Task<MedicoDTO?> GetAsync(string nroMatricula)
+        {
+            Medico? medico = await medicoRepository.GetAsync(nroMatricula);
+
+            if (medico == null)
+                return null;
+
+            return new MedicoDTO
+            {
+                NroMatricula = medico.NroMatricula,
+                NombreMedico = medico.NombreMedico,
+                ApellidoMedico = medico.ApellidoMedico,
+                TelefonoMedico = medico.TelefonoMedico,
+                Especialidad = new EspecialidadDTO
+                {
+                    IdEspecialidad = medico.Especialidad.IdEspecialidad,
+                    NombreEspecialidad = medico.Especialidad.NombreEspecialidad
+                }
+            };
+        }
+
+        public async Task<IEnumerable<MedicoDTO>> GetAllAsync()
+        {
+            var medicos = await medicoRepository.GetAllAsync();
+
+            return medicos.Select(medico => new MedicoDTO
+            {
+                NroMatricula = medico.NroMatricula,
+                NombreMedico = medico.NombreMedico,
+                ApellidoMedico = medico.ApellidoMedico,
+                TelefonoMedico = medico.TelefonoMedico,
+                Especialidad = new EspecialidadDTO
+                {
+                    IdEspecialidad = medico.Especialidad.IdEspecialidad,
+                    NombreEspecialidad = medico.Especialidad.NombreEspecialidad
+                }
+            }).ToList();
+        }
+
+        public async Task<bool> UpdateAsync(MedicoDTO dto)
+        {
+            // valido que la especialidad exista
+            var especialidades = await especialidadRepository.GetAllAsync();
+            var especialidadModel = especialidades.FirstOrDefault(e => e.IdEspecialidad == dto.Especialidad.IdEspecialidad);        
+            if (especialidadModel == null)
+            {
+                throw new ArgumentException("La especialidad ingresada no existe en el sistema.");
+            }
+
+            var especialidad = new Especialidad(especialidadModel.IdEspecialidad, especialidadModel.NombreEspecialidad);
+
+            var medico = new Medico(
+                dto.NroMatricula,
+                dto.NombreMedico,
+                dto.ApellidoMedico,
+                dto.TelefonoMedico,
+                especialidad
+            );
+
+            return await medicoRepository.UpdateAsync(medico);
+        }
+        public async Task<IEnumerable<MedicoDTO>> GetByCriteriaAsync(MedicoCriteriaDTO criteriaDTO)
+        {
+            var criteria = new MedicoCriteria(criteriaDTO.Texto);
+            var medicos = await medicoRepository.GetByCriteriaAsync(criteria);
+
+            return medicos.Select(m => new MedicoDTO
+            {
+                NroMatricula = m.NroMatricula,
+                NombreMedico = m.NombreMedico,
+                ApellidoMedico = m.ApellidoMedico,
+                TelefonoMedico = m.TelefonoMedico,
+                Especialidad = new EspecialidadDTO
+                {
+                    IdEspecialidad = m.Especialidad.IdEspecialidad,
+                    NombreEspecialidad = m.Especialidad.NombreEspecialidad
+                }
+            }).ToList();
+        }
+    }
+}
