@@ -1,14 +1,12 @@
-# Propuesta TP-DSW-303
+# Propuesta TP .NET
 
 ## Grupo
 ### Integrantes
-* Garcia, Miqueas Cristián - 55033
-* Paulucci, Gino - 53670
-* Zapata, Mayra Belén - 42969
+* Pierabella, Franco
+* Paulucci, Gino
+* Starna, Adolfo
 
-### Repositorios
-* [frontend app](https://github.com/MayraZapata/TP-DSW-Garcia-Paulucci-Zapata/tree/main/frontend)
-* [backend app](https://github.com/MayraZapata/TP-DSW-Garcia-Paulucci-Zapata/tree/main/backend)
+
 
 ## Tema
 ### Descripción
