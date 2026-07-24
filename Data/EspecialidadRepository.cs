@@ -15,13 +15,52 @@ namespace Data
 
         public Task<IEnumerable<Especialidad>> GetAllAsync()
         {
-            return Task.FromResult<IEnumerable<Especialidad>>(Especialidades.OrderBy(p => p.NombreEspecialidad).ToList());
+            return Task.FromResult<IEnumerable<Especialidad>>
+                (Especialidades.OrderBy(e => e.NombreEspecialidad).ToList());
+        }
+
+        public Task<Especialidad?> GetAsync(int id)
+        {
+            return Task.FromResult(
+                Especialidades.FirstOrDefault(e => e.IdEspecialidad == id));
+        }
+
+        public Task AddAsync(Especialidad especialidad)
+        {
+            Especialidades.Add(especialidad);
+            return Task.CompletedTask;
+        }
+
+        public Task<bool> UpdateAsync(Especialidad especialidad)
+        {
+            var existente = Especialidades.FirstOrDefault(e => e.IdEspecialidad == especialidad.IdEspecialidad);
+
+            if (existente != null)
+            {
+                existente.SetNombreEspecialidad(especialidad.NombreEspecialidad);
+                return Task.FromResult(true);
+            }
+
+            return Task.FromResult(false);
+        }
+
+        public Task<bool> DeleteAsync(int id)
+        {
+            var especialidad = Especialidades.FirstOrDefault(e => e.IdEspecialidad == id);
+
+            if (especialidad != null)
+            {
+                Especialidades.Remove(especialidad);
+                return Task.FromResult(true);
+            }
+
+            return Task.FromResult(false);
         }
 
         // Método interno sincrónico para uso desde Repository
         internal IEnumerable<Especialidad> GetAllSync()
         {
-            return Especialidades.OrderBy(p => p.NombreEspecialidad).ToList();
+            return Especialidades.OrderBy(e => e.NombreEspecialidad).ToList();
         }
     }
 }

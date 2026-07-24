@@ -18,6 +18,7 @@ builder.Services.AddScoped<IMedicoService, MedicoService>();
 
 // Add Dependency Injection (Especialidades - si corresponde)
 builder.Services.AddScoped<IEspecialidadRepository, EspecialidadRepository>();
+builder.Services.AddScoped<IEspecialidadService, EspecialidadService>();
 
 var app = builder.Build();
 
