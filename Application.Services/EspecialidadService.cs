@@ -21,7 +21,8 @@ namespace Application.Services
             return especialidades.Select(especialidad => new EspecialidadDTO
             {
                 IdEspecialidad = especialidad.IdEspecialidad,
-                NombreEspecialidad = especialidad.NombreEspecialidad
+                NombreEspecialidad = especialidad.NombreEspecialidad,
+                Description = especialidad.Description
             }).ToList();
         }
         public async Task<EspecialidadDTO?> GetAsync(int id)
@@ -34,20 +35,17 @@ namespace Application.Services
             return new EspecialidadDTO
             {
                 IdEspecialidad = especialidad.IdEspecialidad,
-                NombreEspecialidad = especialidad.NombreEspecialidad
+                NombreEspecialidad = especialidad.NombreEspecialidad,
+                Description = especialidad.Description
+                
             };
         }
-        public async Task<EspecialidadDTO> AddAsync(EspecialidadDTO dto)
+        public async Task<EspecialidadDTO> AddAsync(CreateEspecialidadDTO dto)
         {
-            var especialidades = await especialidadRepository.GetAllAsync();
-
-            int nuevoId = especialidades.Any()
-                ? especialidades.Max(e => e.IdEspecialidad) + 1
-                : 1;
-
             Especialidad especialidad = new Especialidad(
-                nuevoId,
-                dto.NombreEspecialidad
+                0,
+                dto.NombreEspecialidad,
+                dto.Description
             );
 
             await especialidadRepository.AddAsync(especialidad);
@@ -55,14 +53,16 @@ namespace Application.Services
             return new EspecialidadDTO
             {
                 IdEspecialidad = especialidad.IdEspecialidad,
-                NombreEspecialidad = especialidad.NombreEspecialidad
+                NombreEspecialidad = especialidad.NombreEspecialidad,
+                Description = especialidad.Description
             };
         }
         public async Task<bool> UpdateAsync(EspecialidadDTO dto)
         {
             Especialidad especialidad = new Especialidad(
                 dto.IdEspecialidad,
-                dto.NombreEspecialidad
+                dto.NombreEspecialidad,
+                dto.Description
             );
 
             return await especialidadRepository.UpdateAsync(especialidad);

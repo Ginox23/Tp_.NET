@@ -37,7 +37,7 @@ namespace WebAPI
             .WithOpenApi();
 
             // POST
-            app.MapPost("/especialidades", async (EspecialidadDTO dto, IEspecialidadService especialidadService) =>
+            app.MapPost("/especialidades", async (CreateEspecialidadDTO dto, IEspecialidadService especialidadService) =>
             {
                 try
                 {
@@ -58,13 +58,14 @@ namespace WebAPI
             .WithOpenApi();
 
             // PUT
-            app.MapPut("/especialidades", async (EspecialidadDTO dto, IEspecialidadService especialidadService) =>
+            app.MapPut("/especialidades/{id}", async (int id,EspecialidadDTO dto, IEspecialidadService especialidadService) =>
             {
+                dto.IdEspecialidad = id;
                 try
                 {
-                    var found = await especialidadService.UpdateAsync(dto);
+                    var actualizado = await especialidadService.UpdateAsync(dto);
 
-                    if (!found)
+                    if (!actualizado)
                     {
                         return Results.NotFound();
                     }

@@ -7,6 +7,7 @@
         public required string ApellidoMedico { get; set; }
         public required string NroMatricula { get; set; }
         public required string TelefonoMedico { get; set; }
+        public required int IdEspecialidad { get; set; }
         public required EspecialidadDTO Especialidad { get; set; }
     }
 }

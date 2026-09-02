@@ -4,7 +4,7 @@ namespace Application.Services
 {
     public interface IEspecialidadService
     {
-        Task<EspecialidadDTO> AddAsync(EspecialidadDTO dto);
+        Task<EspecialidadDTO> AddAsync(CreateEspecialidadDTO dto);
 
         Task<bool> DeleteAsync(int id);
 

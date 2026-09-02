@@ -1,0 +1,4 @@
+Esta capa se encarga del acceso a los datos.
+
+Es decir, todo lo relacionado con obtener, insertar, modificar o eliminar información de la base de datos.
+"¿Cómo obtenemos y guardamos los datos?"	

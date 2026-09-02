@@ -33,7 +33,7 @@ namespace Application.Services
  
 
             // Crear el objeto de dominio Especialidad
-            var especialidad = new Especialidad(especialidadModel.IdEspecialidad, especialidadModel.NombreEspecialidad);
+            var especialidad = new Especialidad(especialidadModel.IdEspecialidad, especialidadModel.NombreEspecialidad,especialidadModel.Description);
 
             // Crear el objeto de dominio Medico
             Medico medico = new Medico(
@@ -41,6 +41,7 @@ namespace Application.Services
                 dto.NombreMedico,
                 dto.ApellidoMedico,
                 dto.TelefonoMedico,
+                dto.Especialidad.IdEspecialidad,
                 especialidad
             );
 
@@ -53,10 +54,12 @@ namespace Application.Services
                 NombreMedico = medico.NombreMedico,
                 ApellidoMedico = medico.ApellidoMedico,
                 TelefonoMedico = medico.TelefonoMedico,
+                IdEspecialidad = medico.IdEspecialidad,
                 Especialidad = new EspecialidadDTO
                 {
                     IdEspecialidad = especialidad.IdEspecialidad,
-                    NombreEspecialidad = especialidad.NombreEspecialidad
+                    NombreEspecialidad = especialidad.NombreEspecialidad,
+                    Description = especialidad.Description
                 }
             };
         }
@@ -79,10 +82,12 @@ namespace Application.Services
                 NombreMedico = medico.NombreMedico,
                 ApellidoMedico = medico.ApellidoMedico,
                 TelefonoMedico = medico.TelefonoMedico,
+                IdEspecialidad = medico.IdEspecialidad,
                 Especialidad = new EspecialidadDTO
                 {
                     IdEspecialidad = medico.Especialidad.IdEspecialidad,
-                    NombreEspecialidad = medico.Especialidad.NombreEspecialidad
+                    NombreEspecialidad = medico.Especialidad.NombreEspecialidad,
+                    Description = medico.Especialidad.Description
                 }
             };
         }
@@ -97,10 +102,12 @@ namespace Application.Services
                 NombreMedico = medico.NombreMedico,
                 ApellidoMedico = medico.ApellidoMedico,
                 TelefonoMedico = medico.TelefonoMedico,
+                IdEspecialidad = medico.IdEspecialidad,
                 Especialidad = new EspecialidadDTO
                 {
                     IdEspecialidad = medico.Especialidad.IdEspecialidad,
-                    NombreEspecialidad = medico.Especialidad.NombreEspecialidad
+                    NombreEspecialidad = medico.Especialidad.NombreEspecialidad,
+                    Description = medico.Especialidad.Description
                 }
             }).ToList();
         }
@@ -115,13 +122,14 @@ namespace Application.Services
                 throw new ArgumentException("La especialidad ingresada no existe en el sistema.");
             }
 
-            var especialidad = new Especialidad(especialidadModel.IdEspecialidad, especialidadModel.NombreEspecialidad);
+            var especialidad = new Especialidad(especialidadModel.IdEspecialidad, especialidadModel.NombreEspecialidad,especialidadModel.Description);
 
             var medico = new Medico(
                 dto.NroMatricula,
                 dto.NombreMedico,
                 dto.ApellidoMedico,
                 dto.TelefonoMedico,
+                dto.IdEspecialidad,
                 especialidad
             );
 
@@ -138,10 +146,12 @@ namespace Application.Services
                 NombreMedico = m.NombreMedico,
                 ApellidoMedico = m.ApellidoMedico,
                 TelefonoMedico = m.TelefonoMedico,
+                IdEspecialidad = m.IdEspecialidad,
                 Especialidad = new EspecialidadDTO
                 {
                     IdEspecialidad = m.Especialidad.IdEspecialidad,
-                    NombreEspecialidad = m.Especialidad.NombreEspecialidad
+                    NombreEspecialidad = m.Especialidad.NombreEspecialidad,
+                    Description = m.Especialidad.Description
                 }
             }).ToList();
         }
