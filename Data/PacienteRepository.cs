@@ -111,18 +111,14 @@ namespace Data
             string texto = criteria.Texto.ToLower();
 
             // Consultamos la tabla Pacientes.
-            return await context.Pacientes
-
                 // Buscamos el texto dentro de:
                 // - Nombre - Apellido - Email - DNI
-                .Where(p =>
+                // Ordenamos primero por apellido y despues Por Nombre, y Ejecutamos la consulta en SQL Server y obtenemos la lista de pacientes.
+            return await context.Pacientes.Where(p =>
                     p.NombrePaciente.ToLower().Contains(texto) ||
                     p.ApellidoPaciente.ToLower().Contains(texto) ||
                     p.EmailPaciente.ToLower().Contains(texto) ||
-                    p.DniPaciente.ToLower().Contains(texto))
-
-                // Ordenamos primero por apellido y despues Por Nombre, y Ejecutamos la consulta en SQL Server y obtenemos la lista de pacientes.
-                .OrderBy(p => p.ApellidoPaciente).ThenBy(p => p.NombrePaciente).ToListAsync();
+                    p.DniPaciente.ToLower().Contains(texto)).OrderBy(p => p.ApellidoPaciente).ThenBy(p => p.NombrePaciente).ToListAsync();
         }
 
     }

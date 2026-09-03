@@ -1,75 +1,84 @@
 ﻿using Domain.Model;
+using Microsoft.EntityFrameworkCore;
 
 namespace Data
 {
     public class MedicoRepository : IMedicoRepository
     {
-        private static readonly List<Medico> medicos = new List<Medico>();
+        public readonly TurnosMedicosContext context;
 
-        public Task AddAsync(Medico medico)
+        public MedicoRepository(TurnosMedicosContext context)
         {
-            medicos.Add(medico);
-            return Task.CompletedTask;
+            this.context = context;
         }
 
-        public Task<bool> DeleteAsync(string nroMatricula)
+
+        public async Task AddAsync(Medico medico)
         {
-            var medico = medicos.FirstOrDefault(m => m.NroMatricula == nroMatricula);
+            context.Medicos.Add(medico);
+            await context.SaveChangesAsync();
+        }
+
+        public async Task<bool> DeleteAsync(string nroMatricula)
+        {
+            var medico = await context.Medicos.FirstOrDefaultAsync(m => m.NroMatricula == nroMatricula);
             if (medico != null)
             {
-                medicos.Remove(medico);
-                return Task.FromResult(true);
+                context.Medicos.Remove(medico);
+                await context.SaveChangesAsync();
+                return true;
             }
-            return Task.FromResult(false);
+            return false;
         }
 
-        public Task<Medico?> GetAsync(string nroMatricula)
+        public async Task<Medico?> GetAsync(string nroMatricula)
         {
-            return Task.FromResult(medicos.FirstOrDefault(m => m.NroMatricula == nroMatricula));
+            return await context.Medicos.Include(m => m.Especialidad).FirstOrDefaultAsync(m => m.NroMatricula == nroMatricula);
         }
 
-        public Task<IEnumerable<Medico>> GetAllAsync()
+        public async Task<IEnumerable<Medico>> GetAllAsync()
         {
-            return Task.FromResult<IEnumerable<Medico>>(medicos.ToList());
+            return await context.Medicos.Include(m => m.Especialidad).OrderBy(m => m.ApellidoMedico).ToListAsync();
         }
 
-        public Task<bool> UpdateAsync(Medico medico)
+        public async Task<bool> UpdateAsync(Medico medico)
         {
-            var existing = medicos.FirstOrDefault(m => m.NroMatricula == medico.NroMatricula);
+            var existing = await context.Medicos.FirstOrDefaultAsync(m => m.NroMatricula == medico.NroMatricula);
             if (existing != null)
             {
                 existing.SetNombreMedico(medico.NombreMedico);
                 existing.SetApellidoMedico(medico.ApellidoMedico);
                 existing.SetTelefonoMedico(medico.TelefonoMedico);
+                existing.SetIdEspecialidad(medico.Especialidad.IdEspecialidad);
                 existing.SetEspecialidad(medico.Especialidad);
 
-                return Task.FromResult(true);
+                await context.SaveChangesAsync();
+                return true; 
             }
-            return Task.FromResult(false);
+            return false;
         }
 
-        public Task<bool> MatExistsAsync(string nroMatricula, string? excludeMatricula = null)
+        public async Task<bool> MatExistsAsync(string nroMatricula, string? excludeMatricula = null)
         {
-            var query = medicos.Where(m => m.NroMatricula.ToLower() == nroMatricula.ToLower());
+            var query = context.Medicos.Where(m => m.NroMatricula.ToLower() == nroMatricula.ToLower());
             if (!string.IsNullOrWhiteSpace(excludeMatricula))
             {
                 query = query.Where(m => m.NroMatricula != excludeMatricula);
             }
-            return Task.FromResult(query.Any());
+            return await query.AnyAsync();
         }
 
-        public Task<IEnumerable<Medico>> GetByCriteriaAsync(MedicoCriteria criteria)
+        public async Task<IEnumerable<Medico>> GetByCriteriaAsync(MedicoCriteria criteria)
         {
             string searchTerm = criteria.Texto.ToLower();
 
-            IEnumerable<Medico> result = medicos.Where(m =>
+            return await context.Medicos.Include(m => m.Especialidad).Where(m =>
                 m.NombreMedico.ToLower().Contains(searchTerm) ||
                 m.ApellidoMedico.ToLower().Contains(searchTerm) ||
                 m.NroMatricula.ToLower().Contains(searchTerm) ||
                 m.Especialidad.NombreEspecialidad.ToLower().Contains(searchTerm)
-            ).OrderBy(m => m.ApellidoMedico).ThenBy(m => m.NombreMedico).ToList();
+            ).OrderBy(m => m.ApellidoMedico).ThenBy(m => m.NombreMedico).ToListAsync();
 
-            return Task.FromResult(result);
         }
     }
 }

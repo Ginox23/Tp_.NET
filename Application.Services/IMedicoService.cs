@@ -4,7 +4,7 @@ namespace Application.Services
 {
     public interface IMedicoService
     {
-        Task<MedicoDTO> AddAsync(MedicoDTO dto);
+        Task<MedicoDTO> AddAsync(CreateMedicoDTO dto);
         Task<bool> DeleteAsync(string mat);
         Task<MedicoDTO?> GetAsync(string mat);
         Task<IEnumerable<MedicoDTO>> GetAllAsync();

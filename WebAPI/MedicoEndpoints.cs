@@ -33,7 +33,7 @@ namespace WebAPI
             .Produces<List<MedicoDTO>>(StatusCodes.Status200OK)
             .WithOpenApi();
 
-            app.MapPost("/medicos", async (MedicoDTO dto, IMedicoService medicoService) => {
+            app.MapPost("/medicos", async (CreateMedicoDTO dto, IMedicoService medicoService) => {
                 try
                 {
                     MedicoDTO medicoDTO = await medicoService.AddAsync(dto);
