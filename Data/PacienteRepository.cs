@@ -1,98 +1,129 @@
 using Domain.Model;
+using Microsoft.EntityFrameworkCore;
 
 namespace Data
 {
     public class PacienteRepository : IPacienteRepository
     {
-        private static readonly List<Paciente> pacientes = new List<Paciente>();
-        private static int nextId = 1;
+        public readonly TurnosMedicosContext context;
 
-        public Task AddAsync(Paciente paciente)
+        public PacienteRepository(TurnosMedicosContext context)
         {
-            // Simular auto-increment de ID
-            paciente.SetIdPaciente(nextId);
-            nextId++;
-
-            /*
-                        // Asignar navigation property del País
-                        var paisRepo = new PaisRepository();
-                        var pais = paisRepo.GetAllSync().FirstOrDefault(p => p.Id == paciente.PaisId);
-                        if (pais != null)
-                            paciente.SetPais(pais);
-            */
-            pacientes.Add(paciente);
-            return Task.CompletedTask;
+            this.context = context;
         }
 
-
-        public Task<bool> DeleteAsync(int id)
+        public async Task<IEnumerable<Paciente>> GetAllAsync()
         {
-            var paciente = pacientes.FirstOrDefault(c => c.IdPaciente == id);
-            if (paciente != null)
+            return await context.Pacientes.OrderBy(a => a.ApellidoPaciente).ToListAsync();
+        }
+
+        public async Task<Paciente?> GetAsync(int idPaciente)
+        {
+            return await context.Pacientes.FirstOrDefaultAsync(p => p.IdPaciente == idPaciente);
+        }
+
+        public async Task AddAsync(Paciente paciente)
+        {
+            context.Pacientes.Add(paciente);
+            await context.SaveChangesAsync();
+        }
+
+        public async Task<bool> UpdateAsync(Paciente paciente)
+        {
+            var existente = await context.Pacientes.FirstOrDefaultAsync(p => p.IdPaciente == paciente.IdPaciente);
+
+            if (existente != null)
             {
-                pacientes.Remove(paciente);
-                return Task.FromResult(true);
+                existente.SetNombrePaciente(paciente.NombrePaciente);
+                existente.SetApellidoPaciente(paciente.ApellidoPaciente);
+                existente.SetDireccionPaciente(paciente.DireccionPaciente);
+                existente.SetTelefonoPaciente(paciente.TelefonoPaciente);
+                existente.SetEmailPaciente(paciente.EmailPaciente);
+                existente.SetDniPaciente(paciente.DniPaciente);
+                existente.SetFechaNacPaciente(paciente.FechaNacPaciente);
+
+                await context.SaveChangesAsync();
+
+                return true;
             }
-            return Task.FromResult(false);
+
+            return false;
         }
 
-        public Task<Paciente?> GetAsync(int id)
+        public async Task<bool> DeleteAsync(int idPaciente)
         {
-            return Task.FromResult(pacientes.FirstOrDefault(c => c.IdPaciente == id));
-        }
+            var existente = await context.Pacientes.FirstOrDefaultAsync(p => p.IdPaciente == idPaciente);
 
-        public Task<IEnumerable<Paciente>> GetAllAsync()
-        {
-            return Task.FromResult<IEnumerable<Paciente>>(pacientes.ToList());
-        }
-
-        public Task<bool> UpdateAsync(Paciente paciente)
-        {
-            var existing = pacientes.FirstOrDefault(c => c.IdPaciente == paciente.IdPaciente);
-            if (existing != null)
+            if (existente != null)
             {
-                existing.SetNombrePaciente(paciente.NombrePaciente);
-                existing.SetApellidoPaciente(paciente.ApellidoPaciente);
-                existing.SetEmailPaciente(paciente.EmailPaciente);
-
-                /*
-                // Actualizar navigation property del País
-                var paisRepo = new PaisRepository();
-                var pais = paisRepo.GetAllSync().FirstOrDefault(p => p.Id == paciente.PaisId);
-                if (pais != null)
-                    existing.SetPais(pais);
-                */
-                return Task.FromResult(true);
+                context.Pacientes.Remove(existente);
+                await context.SaveChangesAsync();
+                return true;
             }
-            return Task.FromResult(false);
+            return false;
+
         }
 
-        public Task<bool> EmailExistsAsync(string email, int? excludeId = null)
+        // Verifica si ya existe un paciente con el email indicado.
+        // excludeId se utiliza cuando estamos actualizando un paciente, para no considerar como "duplicado" al mismo paciente que estamos modificando.
+        public async Task<bool> EmailExistsAsync(string email, int? excludeId = null)
         {
-            var query = pacientes.Where(c => c.EmailPaciente.ToLower() == email.ToLower());
+            // HAcemos una consulta sobre la tabla Pacientes.
+            // Comparamos los emails en minúsculas para que la búsqueda no dependa de mayúsculas/minúsculas.
+            var query = context.Pacientes.Where(p => p.EmailPaciente.ToLower() == email.ToLower());
+
+            // Si recibimos un ID para excluir, significa que estamos haciendo un Update.
+            // Por ejemplo, si estamos modificando al paciente con ID 3, no queremos que su propio email sea considerado duplicado.
             if (excludeId.HasValue)
             {
-                query = query.Where(c => c.IdPaciente != excludeId.Value);
+                query = query.Where(p => p.IdPaciente != excludeId.Value); // uso el where xq quiero saber si existe al menos 1
             }
-            return Task.FromResult(query.Any());
+
+            // AnyAsync() devuelve true si existe al menos un paciente que cumpla con las condiciones de la consulta.
+            return await query.AnyAsync();
         }
 
-        public Task<bool> DniExistsAsync(string dni, int? excludeId = null)
+
+        // Verifica si ya existe un paciente con el DNI indicado.
+        // Funciona de manera similar a EmailExistsAsync.
+        public async Task<bool> DniExistsAsync(string dni, int? excludeId = null)
         {
-            var exists = pacientes.Any(p => p.DniPaciente == dni && (!excludeId.HasValue || p.IdPaciente != excludeId.Value));
-            return Task.FromResult(exists);
+            // Buscamos pacientes cuyo DNI coincida con el DNI recibido.
+            var query = context.Pacientes.Where(p => p.DniPaciente == dni);
+
+            // Si estamos actualizando un paciente, excluimos su propio ID
+            // para no detectar su DNI actual como un duplicado.
+            if (excludeId.HasValue)
+            {
+                query = query.Where(p => p.IdPaciente != excludeId.Value);
+            }
+
+            // Comprobamos si existe al menos un paciente que cumpla la condición.
+            return await query.AnyAsync();
         }
-        public Task<IEnumerable<Paciente>> GetByCriteriaAsync(PacienteCriteria criteria)
+        // Busca pacientes utilizando un texto de búsqueda.
+        // El criterio de búsqueda puede utilizarse para encontrar pacientes
+        // por diferentes atributos.
+        public async Task<IEnumerable<Paciente>> GetByCriteriaAsync(PacienteCriteria criteria)
         {
-            string searchTerm = criteria.Texto.ToLower();
+            // Convertimos el texto de búsqueda a minúsculas
+            // para hacer una búsqueda sin distinguir mayúsculas de minúsculas.
+            string texto = criteria.Texto.ToLower();
 
-            IEnumerable<Paciente> result = pacientes.Where(c =>
-                c.NombrePaciente.ToLower().Contains(searchTerm) ||
-                c.ApellidoPaciente.ToLower().Contains(searchTerm) ||
-                c.EmailPaciente.ToLower().Contains(searchTerm)
-            ).OrderBy(c => c.NombrePaciente).ThenBy(c => c.ApellidoPaciente).ToList();
+            // Consultamos la tabla Pacientes.
+            return await context.Pacientes
 
-            return Task.FromResult(result);
+                // Buscamos el texto dentro de:
+                // - Nombre - Apellido - Email - DNI
+                .Where(p =>
+                    p.NombrePaciente.ToLower().Contains(texto) ||
+                    p.ApellidoPaciente.ToLower().Contains(texto) ||
+                    p.EmailPaciente.ToLower().Contains(texto) ||
+                    p.DniPaciente.ToLower().Contains(texto))
+
+                // Ordenamos primero por apellido y despues Por Nombre, y Ejecutamos la consulta en SQL Server y obtenemos la lista de pacientes.
+                .OrderBy(p => p.ApellidoPaciente).ThenBy(p => p.NombrePaciente).ToListAsync();
         }
+
     }
 }

@@ -106,13 +106,15 @@ namespace Application.Services
             {
                 throw new ArgumentException($"Ya existe otro paciente con el Email '{dto.EmailPaciente}'.");
             }
+            if(await pacienteRepository.DniExistsAsync(dto.DniPaciente, dto.IdPaciente))
+            {
+                throw new ArgumentException($"Ya existe otro paciente con DNI: '{dto.DniPaciente}'.");
+            }
 
-            // Obtener el paciente existente para preservar FechaAlta
             var existing = await pacienteRepository.GetAsync(dto.IdPaciente);
             if (existing == null)
                 return false;
 
-            // Convertir la fecha string del DTO a DateTime para el modelo de dominio
             DateTime fechaNacParsed = DateTime.Parse(dto.FechaNacPaciente);
 
             var paciente = new Paciente(

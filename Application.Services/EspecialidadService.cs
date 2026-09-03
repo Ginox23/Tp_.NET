@@ -15,7 +15,7 @@ namespace Application.Services
         }
         public async Task<IEnumerable<EspecialidadDTO>> GetAllAsync()
         {
-            // Usamos la instancia inyectada (en minúscula)
+
             var especialidades = await especialidadRepository.GetAllAsync();
 
             return especialidades.Select(especialidad => new EspecialidadDTO
