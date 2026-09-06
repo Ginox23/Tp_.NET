@@ -21,14 +21,27 @@ builder.Services.AddScoped<IMedicoService, MedicoService>();
 builder.Services.AddScoped<IEspecialidadRepository, EspecialidadRepository>();
 builder.Services.AddScoped<IEspecialidadService, EspecialidadService>();
 
+builder.Services.AddScoped<ILoginService, LoginService>();
+
 // Registra TurnosMedicosContext en la aplicación para que ASP.NET Core pueda crear y utilizar el contexto de Entity Framework Core.
 builder.Services.AddDbContext<TurnosMedicosContext>();
 
 var app = builder.Build();
 
+// Ejecución del Data Seeding al arrancar la WebAPI
 using (var scope = app.Services.CreateScope())
 {
-    var context = scope.ServiceProvider.GetRequiredService<TurnosMedicosContext>();
+    var services = scope.ServiceProvider;
+    try
+    {
+        var context = services.GetRequiredService<TurnosMedicosContext>();
+        DbInitializer.Initialize(context);
+    }
+    catch (Exception ex)
+    {
+        var logger = services.GetRequiredService<ILogger<Program>>();
+        logger.LogError(ex, "Ocurrió un error al poblar la base de datos.");
+    }
 }
 
 app.UseSwagger();
@@ -43,5 +56,6 @@ app.UseSwaggerUI();
 app.MapPacienteEndpoints();
 app.MapEspecialidadEndpoints();
 app.MapMedicoEndpoints();
+app.MapLoginEndpoints();
 
 app.Run();

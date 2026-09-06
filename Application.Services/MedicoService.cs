@@ -65,7 +65,7 @@ namespace Application.Services
                 throw new ArgumentException($"Ya existe un médico registrado con la matrícula '{dto.NroMatricula}'.");
             }
 
-            // valido que la especialidad exista en l BD
+            // valido que la especialidad exista en la BD
             var especialidades = await especialidadRepository.GetAllAsync();
             var especialidad = especialidades.FirstOrDefault(e => e.IdEspecialidad == dto.IdEspecialidad);
             if (especialidad == null)
@@ -108,15 +108,22 @@ namespace Application.Services
 
         public async Task<bool> UpdateAsync(MedicoDTO dto)
         {
-            // valido que la especialidad exista
+            // 1. Validar que el médico a modificar exista en la BD
+            var medicoExistente = await medicoRepository.GetAsync(dto.NroMatricula);
+            if (medicoExistente == null)
+            {
+                return false; // Esto hará que el endpoint devuelva error 404 NotFound
+            }
+
+            // 2. Validar que la especialidad ingresada exista
             var especialidades = await especialidadRepository.GetAllAsync();
-            var especialidadModel = especialidades.FirstOrDefault(e => e.IdEspecialidad == dto.Especialidad.IdEspecialidad);        
+            var especialidadModel = especialidades.FirstOrDefault(e => e.IdEspecialidad == dto.Especialidad.IdEspecialidad);
             if (especialidadModel == null)
             {
                 throw new ArgumentException("La especialidad ingresada no existe en el sistema.");
             }
 
-            var especialidad = new Especialidad(especialidadModel.IdEspecialidad, especialidadModel.NombreEspecialidad,especialidadModel.Description);
+            var especialidad = new Especialidad(especialidadModel.IdEspecialidad, especialidadModel.NombreEspecialidad, especialidadModel.Description);
 
             var medico = new Medico(
                 dto.NroMatricula,

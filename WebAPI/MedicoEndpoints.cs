@@ -49,10 +49,13 @@ namespace WebAPI
             .Produces(StatusCodes.Status400BadRequest)
             .WithOpenApi();
 
-            app.MapPut("/medicos", async (MedicoDTO dto, IMedicoService medicoService) =>
+            app.MapPut("/medicos/{nroMatricula}", async (string nroMatricula, MedicoDTO dto, IMedicoService medicoService) =>
             {
                 try
                 {
+                
+                    dto.NroMatricula = nroMatricula;
+
                     var found = await medicoService.UpdateAsync(dto);
                     if (!found)
                     {
@@ -67,6 +70,7 @@ namespace WebAPI
                 }
             })
             .WithName("UpdateMedico")
+            .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status404NotFound)
             .Produces(StatusCodes.Status400BadRequest)
             .WithOpenApi();

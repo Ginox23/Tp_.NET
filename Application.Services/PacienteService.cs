@@ -28,15 +28,15 @@ namespace Application.Services
 
             var fechaAlta = DateTime.Now;
             Paciente paciente = new Paciente(
-                0,
-                dto.NombrePaciente,
-                dto.ApellidoPaciente,
-                dto.DireccionPaciente,
-                dto.TelefonoPaciente,
-                dto.EmailPaciente,
-                DateTime.Parse(dto.FechaNacPaciente),
-                dto.DniPaciente,
-                fechaAlta
+                nombrePaciente: dto.NombrePaciente,
+                apellidoPaciente: dto.ApellidoPaciente,
+                direccionPaciente: dto.DireccionPaciente,
+                telefonoPaciente: dto.TelefonoPaciente,
+                emailPaciente: dto.EmailPaciente,
+                fechaNacPaciente: DateTime.Parse(dto.FechaNacPaciente),
+                dniPaciente: dto.DniPaciente,
+                fechaAltaPaciente: fechaAlta,
+                idPaciente: 0
             );
             await pacienteRepository.AddAsync(paciente);
 
@@ -118,15 +118,15 @@ namespace Application.Services
             DateTime fechaNacParsed = DateTime.Parse(dto.FechaNacPaciente);
 
             var paciente = new Paciente(
-                dto.IdPaciente,
-                dto.NombrePaciente,
-                dto.ApellidoPaciente,
-                dto.DireccionPaciente,
-                dto.TelefonoPaciente,
-                dto.EmailPaciente,
-                fechaNacParsed,
-                dto.DniPaciente,
-                existing.FechaAltaPaciente
+                nombrePaciente: dto.NombrePaciente,
+                apellidoPaciente: dto.ApellidoPaciente,
+                direccionPaciente: dto.DireccionPaciente,
+                telefonoPaciente: dto.TelefonoPaciente,
+                emailPaciente: dto.EmailPaciente,
+                fechaNacPaciente: fechaNacParsed,
+                dniPaciente: dto.DniPaciente,
+                fechaAltaPaciente: existing.FechaAltaPaciente,
+                idPaciente: dto.IdPaciente
             );
 
             return await pacienteRepository.UpdateAsync(paciente);

@@ -1,6 +1,5 @@
 ﻿using System;
 
-
 namespace Domain.Model
 {
     public class Atencion
@@ -11,16 +10,17 @@ namespace Domain.Model
         public int NroIngresoAtencion { get; private set; }
 
         public int IdPaciente { get; private set; }
-        public Paciente Paciente { get; private set; }
+        public Paciente Paciente { get; private set; } = null!;
 
-        public string NroMatricula { get; private set; } = string.Empty;
-        public Medico Medico { get; private set; }
+        // Clave foránea que referencia al IdUsuario/IdMedico
+        public int IdMedico { get; private set; }
+        public Medico Medico { get; private set; } = null!;
 
         private Atencion()
-            {
-            }
+        {
+        }
 
-        public Atencion(int idAtencion, DateTime fechaAtencion,string horaAtencion,int nroIngresoAtencion,int idPaciente,Paciente paciente,string nroMatricula,Medico medico)
+        public Atencion(int idAtencion, DateTime fechaAtencion, string horaAtencion, int nroIngresoAtencion, int idPaciente, Paciente paciente, int idMedico, Medico medico)
         {
             SetIdAtencion(idAtencion);
             SetFechaAtencion(fechaAtencion);
@@ -28,52 +28,59 @@ namespace Domain.Model
             SetNroIngreso(nroIngresoAtencion);
             SetIdPaciente(idPaciente);
             SetPaciente(paciente);
-            SetNroMatricula(nroMatricula);
+            SetIdMedico(idMedico);
             SetMedico(medico);
         }
 
         public void SetIdAtencion(int id)
         {
             if (id < 0)
-                throw new ArgumentException("El id debe ser mayor o igual q 0", nameof(id));
+                throw new ArgumentException("El id debe ser mayor o igual que 0", nameof(id));
             IdAtencion = id;
         }
+
         public void SetFechaAtencion(DateTime fecha)
         {
             if (fecha == default)
                 throw new ArgumentException("La fecha de atención no puede ser nula.", nameof(fecha));
             FechaAtencion = fecha;
         }
+
         public void SetHoraAtencion(string hora)
         {
             if (string.IsNullOrWhiteSpace(hora))
-                throw new ArgumentException("La hora de atención no puede ser nula o vacía.",nameof(hora));
+                throw new ArgumentException("La hora de atención no puede ser nula o vacía.", nameof(hora));
             HoraAtencion = hora;
         }
-        public void SetNroIngreso(int NroIngreso)
+
+        public void SetNroIngreso(int nroIngreso)
         {
-            if (NroIngreso <= 0)
-                throw new ArgumentException("El nro de ingreso debe ser mayor que 0", nameof(NroIngreso));
-               NroIngresoAtencion = NroIngreso;
+            if (nroIngreso <= 0)
+                throw new ArgumentException("El nro de ingreso debe ser mayor que 0", nameof(nroIngreso));
+            NroIngresoAtencion = nroIngreso;
         }
+
         public void SetIdPaciente(int idPaciente)
         {
-            if (idPaciente < 0)
-                throw new ArgumentException("El id del paciente debe ser mayor o igual que 0", nameof(idPaciente));
+            if (idPaciente <= 0)
+                throw new ArgumentException("El id del paciente debe ser mayor que 0", nameof(idPaciente));
             IdPaciente = idPaciente;
         }
+
         public void SetPaciente(Paciente paciente)
         {
             if (paciente == null)
                 throw new ArgumentException("El paciente no puede ser nulo", nameof(paciente));
             Paciente = paciente;
         }
-        public void SetNroMatricula(string nroMatricula)
+
+        public void SetIdMedico(int idMedico)
         {
-            if (string.IsNullOrWhiteSpace(nroMatricula))
-                throw new ArgumentException("El nro de la matricula del medico no puede ser vacion", nameof(nroMatricula));
-            NroMatricula = nroMatricula;
+            if (idMedico <= 0)
+                throw new ArgumentException("El id del médico debe ser mayor que 0", nameof(idMedico));
+            IdMedico = idMedico;
         }
+
         public void SetMedico(Medico medico)
         {
             if (medico == null)

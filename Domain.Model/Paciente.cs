@@ -2,9 +2,10 @@
 
 namespace Domain.Model
 {
-    public class Paciente
+    public class Paciente : Usuario
     {
-        public int IdPaciente { get; private set; }
+        public int IdPaciente => IdUsuario;
+
         public string NombrePaciente { get; private set; } = string.Empty;
         public string ApellidoPaciente { get; private set; } = string.Empty;
         public string DireccionPaciente { get; private set; } = string.Empty;
@@ -14,10 +15,16 @@ namespace Domain.Model
         public string DniPaciente { get; private set; } = string.Empty;
         public DateTime FechaAltaPaciente { get; private set; }
 
-        public Paciente(int idPaciente, string nombrePaciente, string apellidoPaciente, string direccionPaciente, string telefonoPaciente,
-            string emailPaciente, DateTime fechaNacPaciente, string dniPaciente, DateTime fechaAltaPaciente)
+        private Paciente()
         {
-            SetIdPaciente(idPaciente);
+            SetRol("PACIENTE");
+        }
+
+        public Paciente(string nombrePaciente, string apellidoPaciente, string direccionPaciente, string telefonoPaciente,
+            string emailPaciente, DateTime fechaNacPaciente, string dniPaciente, DateTime fechaAltaPaciente,
+            int idPaciente = 0, string? nombreUsuario = null, string? contrasena = null)
+        {
+            if (idPaciente > 0) SetIdPaciente(idPaciente);
             SetDniPaciente(dniPaciente);
             SetNombrePaciente(nombrePaciente);
             SetApellidoPaciente(apellidoPaciente);
@@ -25,15 +32,16 @@ namespace Domain.Model
             SetTelefonoPaciente(telefonoPaciente);
             SetEmailPaciente(emailPaciente);
             SetFechaNacPaciente(fechaNacPaciente);
-            this.FechaAltaPaciente = DateTime.Now;
-            FechaAltaPaciente = fechaAltaPaciente;
+            this.FechaAltaPaciente = fechaAltaPaciente == default ? DateTime.Now : fechaAltaPaciente;
+
+            SetNombreUsuario(string.IsNullOrWhiteSpace(nombreUsuario) ? dniPaciente : nombreUsuario);
+            SetContrasena(string.IsNullOrWhiteSpace(contrasena) ? dniPaciente : contrasena);
+            SetRol("PACIENTE");
         }
 
         public void SetIdPaciente(int idPaciente)
         {
-            if (idPaciente < 0)
-                throw new ArgumentException("El Id debe ser mayor que 0.", nameof(idPaciente));
-            IdPaciente = idPaciente;
+            SetIdUsuario(idPaciente);
         }
 
         public void SetDniPaciente(string dni)

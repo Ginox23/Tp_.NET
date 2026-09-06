@@ -7,6 +7,9 @@ namespace Data
         // Contexto principal de Entity Framework Core
         public class TurnosMedicosContext : DbContext
         {
+            // Representa la tabla Usuarios
+            public DbSet<Usuario> Usuarios { get; set; }
+
             // Representa la tabla Especialidades
             public DbSet<Especialidad> Especialidades { get; set; }
 
@@ -24,82 +27,84 @@ namespace Data
                 : base(options)
             {
                 // Crea la base de datos si todavía no existe
-                Database.EnsureCreated();
+                // Database.EnsureCreated();
             }
-            protected override void OnModelCreating(ModelBuilder modelBuilder)
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            // 1. Configuración de la clase base Usuario (TPH)
+            modelBuilder.Entity<Usuario>(entity =>
             {
-                base.OnModelCreating(modelBuilder);
+                entity.HasKey(e => e.IdUsuario);
 
-                // Configuración de la entidad Especialidad
-                modelBuilder.Entity<Especialidad>(entity =>
-                {
-                    // Clave primaria
-                    entity.HasKey(e => e.IdEspecialidad);
+                entity.Property(e => e.IdUsuario)
+                    .ValueGeneratedOnAdd();
 
-                    // El ID es generado automáticamente por la base de datos
-                    entity.Property(e => e.IdEspecialidad)
-                        .ValueGeneratedOnAdd();
+                entity.Property(e => e.NombreUsuario)
+                    .IsRequired()
+                    .HasMaxLength(50);
 
-                    // Nombre obligatorio y con máximo de 100 caracteres
-                    entity.Property(e => e.NombreEspecialidad)
-                        .IsRequired()
-                        .HasMaxLength(100);
+                entity.Property(e => e.Contrasena)
+                    .IsRequired()
+                    .HasMaxLength(100);
 
-                    // No permite dos especialidades con el mismo nombre
-                    entity.HasIndex(e => e.NombreEspecialidad)
-                        .IsUnique();
-                   
-                    entity.Property(e => e.Description)
-                        .IsRequired()
-                        .HasMaxLength(500);
+                entity.Property(e => e.Rol)
+                    .IsRequired()
+                    .HasMaxLength(20);
+            });
 
-                });
-                // Configuración de la entidad Medico
-                modelBuilder.Entity<Medico>(entity =>
-                {
-                    // Clave primaria
-                    entity.HasKey(e => e.NroMatricula);
+            // Configuración de la entidad Especialidad
+            modelBuilder.Entity<Especialidad>(entity =>
+            {
+                entity.HasKey(e => e.IdEspecialidad);
 
-                    // Matrícula obligatoria y con máximo de 50 caracteres
-                    entity.Property(e => e.NroMatricula)
-                        .IsRequired()
-                        .HasMaxLength(50);
+                entity.Property(e => e.IdEspecialidad)
+                    .ValueGeneratedOnAdd();
 
-                    // Nombre obligatorio
-                    entity.Property(e => e.NombreMedico)
-                        .IsRequired()
-                        .HasMaxLength(100);
+                entity.Property(e => e.NombreEspecialidad)
+                    .IsRequired()
+                    .HasMaxLength(100);
 
-                    // Apellido obligatorio
-                    entity.Property(e => e.ApellidoMedico)
-                        .IsRequired()
-                        .HasMaxLength(100);
+                entity.HasIndex(e => e.NombreEspecialidad)
+                    .IsUnique();
 
-                    // Teléfono obligatorio
-                    entity.Property(e => e.TelefonoMedico)
-                        .IsRequired()
-                        .HasMaxLength(30);
+                entity.Property(e => e.Description)
+                    .IsRequired()
+                    .HasMaxLength(500);
+            });
 
-                    // Relación: cada médico tiene una especialidad -> HasOne
-                    // y una especialidad puede tener muchos médicos -> WithMany
-                    // En medicos hay una columna "IdEspecialidad" que es la FK
-                    // que hace referencia a su especialidad. 
-                    entity.HasOne(e => e.Especialidad)
-                        .WithMany()
-                        .HasForeignKey(e => e.IdEspecialidad)
-                        .IsRequired();
-                    // notar que no hacemos que "Especialidad" sea una Property
-                    // es decir, no tiene columna en la base de datos.
-                });
+            // Configuración de la entidad Medico
+            modelBuilder.Entity<Medico>(entity =>
+            {
+                entity.HasIndex(e => e.NroMatricula)
+                    .IsUnique();
 
+                entity.Property(e => e.NroMatricula)
+                    .IsRequired()
+                    .HasMaxLength(50);
+
+                entity.Property(e => e.NombreMedico)
+                    .IsRequired()
+                    .HasMaxLength(100);
+
+                entity.Property(e => e.ApellidoMedico)
+                    .IsRequired()
+                    .HasMaxLength(100);
+
+                entity.Property(e => e.TelefonoMedico)
+                    .IsRequired()
+                    .HasMaxLength(30);
+
+                entity.HasOne(e => e.Especialidad)
+                    .WithMany()
+                    .HasForeignKey(e => e.IdEspecialidad)
+                    .IsRequired();
+            });
+
+            // Configuración de la entidad Paciente
             modelBuilder.Entity<Paciente>(entity =>
             {
-                entity.HasKey(e => e.IdPaciente);
-
-                entity.Property(e => e.IdPaciente)
-                    .ValueGeneratedOnAdd();
-                // Este valor lo genera automáticamente la base de datos cuando se agrega un nuevo registro
-
                 entity.Property(e => e.NombrePaciente)
                     .IsRequired()
                     .HasMaxLength(100);
@@ -119,7 +124,7 @@ namespace Data
                 entity.Property(e => e.EmailPaciente)
                     .IsRequired()
                     .HasMaxLength(100);
-                // En Property no se pone .IsUnique, va en HasIndex.
+
                 entity.HasIndex(e => e.EmailPaciente)
                     .IsUnique();
 
@@ -137,6 +142,7 @@ namespace Data
                     .IsRequired();
             });
 
+            // Configuración de la entidad Atencion
             modelBuilder.Entity<Atencion>(entity =>
             {
                 entity.HasKey(e => e.IdAtencion);
@@ -157,16 +163,17 @@ namespace Data
                 entity.HasOne(e => e.Paciente)
                     .WithMany()
                     .HasForeignKey(e => e.IdPaciente)
+                    .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
+                // Relación explícita con la clave principal de Medico
                 entity.HasOne(e => e.Medico)
                     .WithMany()
-                    .HasForeignKey(e => e.NroMatricula)
+                    .HasForeignKey(e => e.IdMedico)
+                    .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
-                // .HasOne: a que objeto hago referencia, y luego en la foreign key pongo a que atributo. 
-
             });
-            }
+        }
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             // Verifica si el contexto todavía no fue configurado.
