@@ -1,4 +1,5 @@
-﻿using System.Text.RegularExpressions;
+﻿using System;
+using System.Text.RegularExpressions;
 
 namespace Domain.Model
 {
@@ -6,10 +7,26 @@ namespace Domain.Model
     {
         public int IdPaciente => IdUsuario;
 
-        public string NombrePaciente { get; private set; } = string.Empty;
-        public string ApellidoPaciente { get; private set; } = string.Empty;
+        // Propiedades de conveniencia mapeadas a la clase base Usuario
+        public string NombrePaciente
+        {
+            get => Nombre;
+            private set => SetNombre(value);
+        }
+
+        public string ApellidoPaciente
+        {
+            get => Apellido;
+            private set => SetApellido(value);
+        }
+
+        public string TelefonoPaciente
+        {
+            get => Telefono;
+            private set => SetTelefono(value);
+        }
+
         public string DireccionPaciente { get; private set; } = string.Empty;
-        public string TelefonoPaciente { get; private set; } = string.Empty;
         public string EmailPaciente { get; private set; } = string.Empty;
         public DateTime FechaNacPaciente { get; private set; }
         public string DniPaciente { get; private set; } = string.Empty;
@@ -26,10 +43,10 @@ namespace Domain.Model
         {
             if (idPaciente > 0) SetIdPaciente(idPaciente);
             SetDniPaciente(dniPaciente);
-            SetNombrePaciente(nombrePaciente);
-            SetApellidoPaciente(apellidoPaciente);
+            SetNombre(nombrePaciente);
+            SetApellido(apellidoPaciente);
             SetDireccionPaciente(direccionPaciente);
-            SetTelefonoPaciente(telefonoPaciente);
+            SetTelefono(telefonoPaciente);
             SetEmailPaciente(emailPaciente);
             SetFechaNacPaciente(fechaNacPaciente);
             this.FechaAltaPaciente = fechaAltaPaciente == default ? DateTime.Now : fechaAltaPaciente;
@@ -53,32 +70,17 @@ namespace Domain.Model
             DniPaciente = dni;
         }
 
-        public void SetNombrePaciente(string nombre)
-        {
-            if (string.IsNullOrWhiteSpace(nombre))
-                throw new ArgumentException("El nombre no puede ser nulo o vacío.", nameof(nombre));
-            NombrePaciente = nombre;
-        }
+        public void SetNombrePaciente(string nombre) => SetNombre(nombre);
 
-        public void SetApellidoPaciente(string apellido)
-        {
-            if (string.IsNullOrWhiteSpace(apellido))
-                throw new ArgumentException("El apellido no puede ser nulo o vacío.", nameof(apellido));
-            ApellidoPaciente = apellido;
-        }
+        public void SetApellidoPaciente(string apellido) => SetApellido(apellido);
+
+        public void SetTelefonoPaciente(string telefono) => SetTelefono(telefono);
 
         public void SetDireccionPaciente(string direccion)
         {
             if (string.IsNullOrWhiteSpace(direccion))
                 throw new ArgumentException("La dirección no puede ser nula o vacía.", nameof(direccion));
             DireccionPaciente = direccion;
-        }
-
-        public void SetTelefonoPaciente(string telefono)
-        {
-            if (string.IsNullOrWhiteSpace(telefono))
-                throw new ArgumentException("El teléfono no puede ser nulo o vacío.", nameof(telefono));
-            TelefonoPaciente = telefono;
         }
 
         public void SetEmailPaciente(string email)

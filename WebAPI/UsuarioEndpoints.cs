@@ -1,0 +1,110 @@
+﻿using Data;
+using Domain.Model;
+using DTOs;
+using Microsoft.EntityFrameworkCore;
+
+namespace WebAPI
+{
+    public static class UsuarioEndpoints
+    {
+        public static void MapUsuarioEndpoints(this WebApplication app)
+        {
+            // GET /api/usuarios (permite filtrar opcionalmente por ?rol=PACIENTE o ?rol=MEDICO)
+            app.MapGet("/api/usuarios", async (string? rol, TurnosMedicosContext context) =>
+            {
+                var query = context.Usuarios.AsQueryable();
+                if (!string.IsNullOrWhiteSpace(rol))
+                {
+                    query = query.Where(u => u.Rol == rol.Trim().ToUpper());
+                }
+                var usuarios = await query.ToListAsync();
+                var dtos = usuarios.Select(u => MapearUsuarioDTO(u)).ToList();
+                return Results.Ok(dtos);
+            })
+            .WithName("GetAllUsuarios")
+            .WithOpenApi();
+
+            // GET /api/usuarios/{nombreUsuario}
+            app.MapGet("/api/usuarios/{nombreUsuario}", async (string nombreUsuario, TurnosMedicosContext context) =>
+            {
+                var usuario = await context.Usuarios.FirstOrDefaultAsync(u => u.NombreUsuario.ToLower() == nombreUsuario.ToLower());
+                if (usuario == null)
+                {
+                    return Results.NotFound(new { error = $"No se encontró ningún usuario con nombre '{nombreUsuario}'." });
+                }
+
+                return Results.Ok(MapearUsuarioDTO(usuario));
+            })
+            .WithName("GetUsuarioByNombre")
+            .WithOpenApi();
+
+            // PUT /api/usuarios/{nombreUsuario}/baja-logica
+            app.MapPut("/api/usuarios/{nombreUsuario}/baja-logica", async (string nombreUsuario, TurnosMedicosContext context) =>
+            {
+                var usuario = await context.Usuarios.FirstOrDefaultAsync(u => u.NombreUsuario.ToLower() == nombreUsuario.ToLower());
+                if (usuario == null)
+                {
+                    return Results.NotFound(new { error = $"No se encontró ningún usuario con nombre '{nombreUsuario}'." });
+                }
+
+                if (usuario.Rol.Equals("ADMIN", StringComparison.OrdinalIgnoreCase))
+                {
+                    return Results.BadRequest(new { error = "No se puede dar de baja a un usuario Administrador." });
+                }
+
+                usuario.Desactivar();
+                await context.SaveChangesAsync();
+
+                return Results.Ok(new { mensaje = $"El usuario '{usuario.NombreUsuario}' fue dado de baja lógica correctamente.", activo = false });
+            })
+            .WithName("BajaLogicaUsuario")
+            .WithOpenApi();
+
+            // PUT /api/usuarios/{nombreUsuario}/activar
+            app.MapPut("/api/usuarios/{nombreUsuario}/activar", async (string nombreUsuario, TurnosMedicosContext context) =>
+            {
+                var usuario = await context.Usuarios.FirstOrDefaultAsync(u => u.NombreUsuario.ToLower() == nombreUsuario.ToLower());
+                if (usuario == null)
+                {
+                    return Results.NotFound(new { error = $"No se encontró ningún usuario con nombre '{nombreUsuario}'." });
+                }
+
+                usuario.Activar();
+                await context.SaveChangesAsync();
+
+                return Results.Ok(new { mensaje = $"El usuario '{usuario.NombreUsuario}' fue reactivado correctamente.", activo = true });
+            })
+            .WithName("ActivarUsuario")
+            .WithOpenApi();
+        }
+
+        private static UsuarioDTO MapearUsuarioDTO(Usuario usuario)
+        {
+            string nombreCompleto = usuario switch
+            {
+                Administrador _ => "Administrador del Sistema",
+                _ => string.IsNullOrWhiteSpace($"{usuario.Nombre} {usuario.Apellido}".Trim()) ? usuario.NombreUsuario : $"{usuario.Nombre} {usuario.Apellido}".Trim()
+            };
+
+            string? identificador = usuario switch
+            {
+                Medico m => m.NroMatricula,
+                Paciente p => p.DniPaciente,
+                _ => null
+            };
+
+            return new UsuarioDTO
+            {
+                IdUsuario = usuario.IdUsuario,
+                NombreUsuario = usuario.NombreUsuario,
+                Rol = usuario.Rol,
+                Nombre = usuario.Nombre,
+                Apellido = usuario.Apellido,
+                Telefono = usuario.Telefono,
+                Activo = usuario.Activo,
+                NombreCompleto = nombreCompleto,
+                IdentificadorEspecifico = identificador
+            };
+        }
+    }
+}

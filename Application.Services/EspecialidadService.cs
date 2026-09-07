@@ -42,10 +42,16 @@ namespace Application.Services
         }
         public async Task<EspecialidadDTO> AddAsync(CreateEspecialidadDTO dto)
         {
+            var todas = await especialidadRepository.GetAllAsync();
+            if (todas.Any(e => e.NombreEspecialidad.Equals(dto.NombreEspecialidad.Trim(), StringComparison.OrdinalIgnoreCase)))
+            {
+                throw new ArgumentException($"Ya existe una especialidad con el nombre '{dto.NombreEspecialidad.Trim()}'.");
+            }
+
             Especialidad especialidad = new Especialidad(
                 0,
-                dto.NombreEspecialidad,
-                dto.Description
+                dto.NombreEspecialidad.Trim(),
+                dto.Description.Trim()
             );
 
             await especialidadRepository.AddAsync(especialidad);

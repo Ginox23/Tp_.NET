@@ -1,4 +1,4 @@
-﻿using Data;
+using Data;
 using Domain.Model;
 using DTOs;
 
@@ -59,10 +59,22 @@ namespace Application.Services
         }
         public async Task<MedicoDTO> AddAsync(CreateMedicoDTO dto)
         {
-            // valido que la matricula no este duplicada
-            if (await medicoRepository.MatExistsAsync(dto.NroMatricula))
+            if (string.IsNullOrWhiteSpace(dto.NombreMedico))
+                throw new ArgumentException("El nombre del médico es obligatorio.");
+            if (string.IsNullOrWhiteSpace(dto.ApellidoMedico))
+                throw new ArgumentException("El apellido del médico es obligatorio.");
+            if (string.IsNullOrWhiteSpace(dto.TelefonoMedico))
+                throw new ArgumentException("El teléfono del médico es obligatorio.");
+
+            if (string.IsNullOrWhiteSpace(dto.NroMatricula) || !System.Text.RegularExpressions.Regex.IsMatch(dto.NroMatricula.Trim(), @"^MAT-\d{4}$"))
             {
-                throw new ArgumentException($"Ya existe un médico registrado con la matrícula '{dto.NroMatricula}'.");
+                throw new ArgumentException("El formato de la matrícula debe ser MAT-XXXX, donde XXXX son 4 números del 0 al 9 (ejemplo: MAT-1001).");
+            }
+
+            // valido que la matricula no este duplicada
+            if (await medicoRepository.MatExistsAsync(dto.NroMatricula.Trim()))
+            {
+                throw new ArgumentException($"Ya existe un médico registrado con la matrícula '{dto.NroMatricula.Trim()}'.");
             }
 
             // valido que la especialidad exista en la BD

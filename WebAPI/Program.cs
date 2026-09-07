@@ -1,4 +1,4 @@
-using WebAPI;
+ï»¿using WebAPI;
 using Application.Services;
 using Data;
 using Microsoft.EntityFrameworkCore;
@@ -13,7 +13,7 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<IPacienteRepository, PacienteRepository>();
 builder.Services.AddScoped<IPacienteService, PacienteService>();
 
-// Add Dependency Injection (Médicos)
+// Add Dependency Injection (Mï¿½dicos)
 builder.Services.AddScoped<IMedicoRepository, MedicoRepository>();
 builder.Services.AddScoped<IMedicoService, MedicoService>();
 
@@ -23,12 +23,12 @@ builder.Services.AddScoped<IEspecialidadService, EspecialidadService>();
 
 builder.Services.AddScoped<ILoginService, LoginService>();
 
-// Registra TurnosMedicosContext en la aplicación para que ASP.NET Core pueda crear y utilizar el contexto de Entity Framework Core.
+// Registra TurnosMedicosContext en la aplicaciï¿½n para que ASP.NET Core pueda crear y utilizar el contexto de Entity Framework Core.
 builder.Services.AddDbContext<TurnosMedicosContext>();
 
 var app = builder.Build();
 
-// Ejecución del Data Seeding al arrancar la WebAPI
+// Ejecuciï¿½n del Data Seeding al arrancar la WebAPI
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
@@ -40,7 +40,7 @@ using (var scope = app.Services.CreateScope())
     catch (Exception ex)
     {
         var logger = services.GetRequiredService<ILogger<Program>>();
-        logger.LogError(ex, "Ocurrió un error al poblar la base de datos.");
+        logger.LogError(ex, "Ocurriï¿½ un error al poblar la base de datos.");
     }
 }
 
@@ -57,5 +57,6 @@ app.MapPacienteEndpoints();
 app.MapEspecialidadEndpoints();
 app.MapMedicoEndpoints();
 app.MapLoginEndpoints();
+app.MapUsuarioEndpoints();
 
 app.Run();

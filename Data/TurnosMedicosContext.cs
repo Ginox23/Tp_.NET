@@ -1,4 +1,4 @@
-﻿using Domain.Model;
+using Domain.Model;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 
@@ -18,6 +18,9 @@ namespace Data
 
             // Representa la tabla Pacientes
             public DbSet<Paciente> Pacientes { get; set; }
+
+            // Representa la tabla Administradores
+            public DbSet<Administrador> Administradores { get; set; }
 
             // Representa la tabla Atenciones
             public DbSet<Atencion> Atenciones { get; set; }
@@ -52,6 +55,28 @@ namespace Data
                 entity.Property(e => e.Rol)
                     .IsRequired()
                     .HasMaxLength(20);
+
+                entity.Property(e => e.Nombre)
+                    .IsRequired()
+                    .HasMaxLength(100);
+
+                entity.Property(e => e.Apellido)
+                    .IsRequired()
+                    .HasMaxLength(100);
+
+                entity.Property(e => e.Telefono)
+                    .IsRequired()
+                    .HasMaxLength(30);
+
+                entity.Property(e => e.Activo)
+                    .IsRequired()
+                    .HasDefaultValue(true);
+
+                entity.HasDiscriminator<string>("Discriminator")
+                    .HasValue<Usuario>("Usuario")
+                    .HasValue<Medico>("Medico")
+                    .HasValue<Paciente>("Paciente")
+                    .HasValue<Administrador>("Admin");
             });
 
             // Configuración de la entidad Especialidad
@@ -84,17 +109,9 @@ namespace Data
                     .IsRequired()
                     .HasMaxLength(50);
 
-                entity.Property(e => e.NombreMedico)
-                    .IsRequired()
-                    .HasMaxLength(100);
-
-                entity.Property(e => e.ApellidoMedico)
-                    .IsRequired()
-                    .HasMaxLength(100);
-
-                entity.Property(e => e.TelefonoMedico)
-                    .IsRequired()
-                    .HasMaxLength(30);
+                entity.Ignore(e => e.NombreMedico);
+                entity.Ignore(e => e.ApellidoMedico);
+                entity.Ignore(e => e.TelefonoMedico);
 
                 entity.HasOne(e => e.Especialidad)
                     .WithMany()
@@ -105,21 +122,13 @@ namespace Data
             // Configuración de la entidad Paciente
             modelBuilder.Entity<Paciente>(entity =>
             {
-                entity.Property(e => e.NombrePaciente)
-                    .IsRequired()
-                    .HasMaxLength(100);
-
-                entity.Property(e => e.ApellidoPaciente)
-                    .IsRequired()
-                    .HasMaxLength(100);
+                entity.Ignore(e => e.NombrePaciente);
+                entity.Ignore(e => e.ApellidoPaciente);
+                entity.Ignore(e => e.TelefonoPaciente);
 
                 entity.Property(e => e.DireccionPaciente)
                     .IsRequired()
                     .HasMaxLength(100);
-
-                entity.Property(e => e.TelefonoPaciente)
-                    .IsRequired()
-                    .HasMaxLength(15);
 
                 entity.Property(e => e.EmailPaciente)
                     .IsRequired()

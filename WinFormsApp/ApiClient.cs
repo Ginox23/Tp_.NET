@@ -13,7 +13,8 @@ namespace WinFormsApp
     {
         private static readonly HttpClient _httpClient = new HttpClient
         {
-            BaseAddress = new Uri("http://localhost:5000/") // Ajustado al puerto de tu WebAPI
+            BaseAddress = new Uri("http://localhost:5000/"), // Ajustado al puerto de tu WebAPI
+            Timeout = TimeSpan.FromSeconds(7)
         };
 
         private static readonly JsonSerializerOptions _jsonOptions = new JsonSerializerOptions
@@ -53,9 +54,13 @@ namespace WinFormsApp
 
                 return (false, $"Error en el servidor: {response.StatusCode}");
             }
+            catch (OperationCanceledException)
+            {
+                return (false, $"Tiempo de espera agotado. La WebAPI no responde.\nVerifica que la WebAPI esté ejecutándose.");
+            }
             catch (HttpRequestException ex)
             {
-                return (false, $"No se pudo conectar con la WebAPI en {_httpClient.BaseAddress}.\nDetalle: {ex.Message}\n\nVerifica qué puerto abrió la WebAPI en Swagger/consola.");
+                return (false, $"No se pudo conectar con la WebAPI en {_httpClient.BaseAddress}.\nVerifica que la WebAPI esté iniciada.\n(Detalle: {ex.Message})");
             }
             catch (Exception ex)
             {
@@ -98,9 +103,13 @@ namespace WinFormsApp
 
                 return (false, string.IsNullOrWhiteSpace(errorBody) ? $"Error en el servidor: {response.StatusCode}" : errorBody);
             }
+            catch (OperationCanceledException)
+            {
+                return (false, "Tiempo de espera agotado. La WebAPI no responde.\nVerifica que la WebAPI esté ejecutándose.");
+            }
             catch (HttpRequestException ex)
             {
-                return (false, $"No se pudo conectar con la WebAPI en {_httpClient.BaseAddress}.\nDetalle: {ex.Message}\n\nVerifica qué puerto abrió la WebAPI en Swagger/consola.");
+                return (false, $"No se pudo conectar con la WebAPI en {_httpClient.BaseAddress}.\nVerifica que la WebAPI esté iniciada.\n(Detalle: {ex.Message})");
             }
             catch (Exception ex)
             {
@@ -177,6 +186,259 @@ namespace WinFormsApp
             {
                 return (false, $"Error al conectar con el servidor: {ex.Message}");
             }
+        }
+
+        // Método para crear una nueva especialidad
+        public static async Task<(bool Exito, string Mensaje)> CrearEspecialidadAsync(CreateEspecialidadDTO dto)
+        {
+            try
+            {
+                string jsonString = JsonSerializer.Serialize(dto);
+                var jsonContent = new StringContent(jsonString, Encoding.UTF8, "application/json");
+
+                var response = await _httpClient.PostAsync("especialidades", jsonContent);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    return (true, "Especialidad creada con éxito.");
+                }
+
+                var errorBody = await response.Content.ReadAsStringAsync();
+                try
+                {
+                    using var doc = JsonDocument.Parse(errorBody);
+                    if (doc.RootElement.TryGetProperty("error", out var errorProp))
+                    {
+                        return (false, errorProp.GetString() ?? "Error al crear la especialidad.");
+                    }
+                }
+                catch { }
+
+                return (false, string.IsNullOrWhiteSpace(errorBody) ? $"Error en el servidor: {response.StatusCode}" : errorBody);
+            }
+            catch (OperationCanceledException)
+            {
+                return (false, "Tiempo de espera agotado. La WebAPI no responde.");
+            }
+            catch (HttpRequestException ex)
+            {
+                return (false, $"No se pudo conectar con la WebAPI: {ex.Message}");
+            }
+            catch (Exception ex)
+            {
+                return (false, $"Ocurrió un error inesperado: {ex.Message}");
+            }
+        }
+
+        // Método para crear un nuevo médico
+        public static async Task<(bool Exito, string Mensaje)> CrearMedicoAsync(CreateMedicoDTO dto)
+        {
+            try
+            {
+                string jsonString = JsonSerializer.Serialize(dto);
+                var jsonContent = new StringContent(jsonString, Encoding.UTF8, "application/json");
+
+                var response = await _httpClient.PostAsync("medicos", jsonContent);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    return (true, "Médico creado con éxito.");
+                }
+
+                var errorBody = await response.Content.ReadAsStringAsync();
+                try
+                {
+                    using var doc = JsonDocument.Parse(errorBody);
+                    if (doc.RootElement.TryGetProperty("error", out var errorProp))
+                    {
+                        return (false, errorProp.GetString() ?? "Error al crear el médico.");
+                    }
+                }
+                catch { }
+
+                return (false, string.IsNullOrWhiteSpace(errorBody) ? $"Error en el servidor: {response.StatusCode}" : errorBody);
+            }
+            catch (OperationCanceledException)
+            {
+                return (false, "Tiempo de espera agotado. La WebAPI no responde.");
+            }
+            catch (HttpRequestException ex)
+            {
+                return (false, $"No se pudo conectar con la WebAPI: {ex.Message}");
+            }
+            catch (Exception ex)
+            {
+                return (false, $"Ocurrió un error inesperado: {ex.Message}");
+            }
+        }
+
+        // Método para buscar un usuario por su nombre de usuario
+        public static async Task<(bool Exito, UsuarioDTO? Usuario, string Mensaje)> BuscarUsuarioPorNombreAsync(string nombreUsuario)
+        {
+            try
+            {
+                var response = await _httpClient.GetAsync($"api/usuarios/{nombreUsuario}");
+                var content = await response.Content.ReadAsStringAsync();
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var usuario = JsonSerializer.Deserialize<UsuarioDTO>(content, _jsonOptions);
+                    return (true, usuario, "Usuario encontrado.");
+                }
+
+                try
+                {
+                    using var doc = JsonDocument.Parse(content);
+                    if (doc.RootElement.TryGetProperty("error", out var errorProp))
+                    {
+                        return (false, null, errorProp.GetString() ?? "Usuario no encontrado.");
+                    }
+                }
+                catch { }
+
+                return (false, null, "Usuario no encontrado.");
+            }
+            catch (Exception ex)
+            {
+                return (false, null, $"Error de conexión: {ex.Message}");
+            }
+        }
+
+        // Método para obtener todos los usuarios
+        public static async Task<List<UsuarioDTO>> ObtenerTodosLosUsuariosAsync()
+        {
+            try
+            {
+                var response = await _httpClient.GetAsync("api/usuarios");
+                if (response.IsSuccessStatusCode)
+                {
+                    var content = await response.Content.ReadAsStringAsync();
+                    return JsonSerializer.Deserialize<List<UsuarioDTO>>(content, _jsonOptions) ?? new List<UsuarioDTO>();
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error al obtener usuarios: {ex.Message}");
+            }
+            return new List<UsuarioDTO>();
+        }
+
+        // Método para obtener usuarios filtrados por rol (PACIENTE o MEDICO)
+        public static async Task<List<UsuarioDTO>> ObtenerUsuariosPorRolAsync(string rol)
+        {
+            try
+            {
+                var response = await _httpClient.GetAsync($"api/usuarios?rol={Uri.EscapeDataString(rol)}");
+                if (response.IsSuccessStatusCode)
+                {
+                    var content = await response.Content.ReadAsStringAsync();
+                    return JsonSerializer.Deserialize<List<UsuarioDTO>>(content, _jsonOptions) ?? new List<UsuarioDTO>();
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error al obtener usuarios por rol: {ex.Message}");
+            }
+            return new List<UsuarioDTO>();
+        }
+
+        // Método para realizar la baja lógica de un usuario
+        public static async Task<(bool Exito, string Mensaje)> BajaLogicaUsuarioAsync(string nombreUsuario)
+        {
+            try
+            {
+                var response = await _httpClient.PutAsync($"api/usuarios/{nombreUsuario}/baja-logica", null);
+                var content = await response.Content.ReadAsStringAsync();
+
+                if (response.IsSuccessStatusCode)
+                {
+                    try
+                    {
+                        using var doc = JsonDocument.Parse(content);
+                        if (doc.RootElement.TryGetProperty("mensaje", out var msgProp))
+                        {
+                            return (true, msgProp.GetString() ?? "Usuario dado de baja lógica.");
+                        }
+                    }
+                    catch { }
+                    return (true, "Usuario dado de baja lógica con éxito.");
+                }
+
+                try
+                {
+                    using var doc = JsonDocument.Parse(content);
+                    if (doc.RootElement.TryGetProperty("error", out var errorProp))
+                    {
+                        return (false, errorProp.GetString() ?? "No se pudo dar de baja al usuario.");
+                    }
+                }
+                catch { }
+
+                return (false, $"Error del servidor: {response.StatusCode}");
+            }
+            catch (Exception ex)
+            {
+                return (false, $"Error al conectar con el servidor: {ex.Message}");
+            }
+        }
+
+        // Método para reactivar un usuario
+        public static async Task<(bool Exito, string Mensaje)> ActivarUsuarioAsync(string nombreUsuario)
+        {
+            try
+            {
+                var response = await _httpClient.PutAsync($"api/usuarios/{nombreUsuario}/activar", null);
+                var content = await response.Content.ReadAsStringAsync();
+
+                if (response.IsSuccessStatusCode)
+                {
+                    try
+                    {
+                        using var doc = JsonDocument.Parse(content);
+                        if (doc.RootElement.TryGetProperty("mensaje", out var msgProp))
+                        {
+                            return (true, msgProp.GetString() ?? "Usuario reactivado con éxito.");
+                        }
+                    }
+                    catch { }
+                    return (true, "Usuario reactivado con éxito.");
+                }
+
+                try
+                {
+                    using var doc = JsonDocument.Parse(content);
+                    if (doc.RootElement.TryGetProperty("error", out var errorProp))
+                    {
+                        return (false, errorProp.GetString() ?? "No se pudo reactivar al usuario.");
+                    }
+                }
+                catch { }
+
+                return (false, $"Error del servidor: {response.StatusCode}");
+            }
+            catch (Exception ex)
+            {
+                return (false, $"Error al conectar con el servidor: {ex.Message}");
+            }
+        }
+
+        // Método para obtener todos los médicos
+        public static async Task<List<MedicoDTO>> ObtenerTodosLosMedicosAsync()
+        {
+            try
+            {
+                var response = await _httpClient.GetAsync("medicos");
+                if (response.IsSuccessStatusCode)
+                {
+                    var content = await response.Content.ReadAsStringAsync();
+                    return JsonSerializer.Deserialize<List<MedicoDTO>>(content, _jsonOptions) ?? new List<MedicoDTO>();
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error al obtener médicos: {ex.Message}");
+            }
+            return new List<MedicoDTO>();
         }
     }
 }

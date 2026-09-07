@@ -14,7 +14,7 @@ namespace Data
 
         public async Task<IEnumerable<Especialidad>> GetAllAsync()
         {
-            return await context.Especialidades.OrderBy(e => e.NombreEspecialidad).ToListAsync();
+            return await context.Especialidades.OrderBy(e => e.IdEspecialidad).ToListAsync();
         }
 
         public async Task<Especialidad?> GetAsync(int id)
@@ -24,6 +24,9 @@ namespace Data
 
         public async Task AddAsync(Especialidad especialidad)
         {
+            var maxId = await context.Especialidades.MaxAsync(e => (int?)e.IdEspecialidad) ?? 0;
+            await context.Database.ExecuteSqlRawAsync($"DBCC CHECKIDENT ('Especialidades', RESEED, {maxId})");
+
             context.Especialidades.Add(especialidad);
             await context.SaveChangesAsync();
         }

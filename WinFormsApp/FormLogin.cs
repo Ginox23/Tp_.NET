@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -47,18 +47,13 @@ namespace WinFormsApp
                     mainForm.ShowDialog();
                 }
 
-                // Al volver de FormMain:
-                if (ApiClient.SesionActual == null)
-                {
-                    // Se cerró sesión intencionalmente: volvemos a mostrar la pantalla de login
-                    this.Show();
-                    txtPassword.Focus();
-                }
-                else
-                {
-                    // Se cerró FormMain mediante la cruz de Windows (X): cerramos la app por completo
-                    this.Close();
-                }
+                // Al salir de FormMain (por cerrar sesión o cerrar la ventana):
+                ApiClient.CerrarSesion();
+                txtUsuario.Clear();
+                txtPassword.Clear();
+                lblMensaje.Text = string.Empty;
+                this.Show();
+                txtUsuario.Focus();
             }
             else
             {

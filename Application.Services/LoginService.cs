@@ -1,4 +1,4 @@
-﻿using Data;
+using Data;
 using DTOs;
 using Domain.Model;
 using Microsoft.EntityFrameworkCore;
@@ -24,12 +24,14 @@ namespace Application.Services
             if (usuario == null)
                 return null;
 
+            if (!usuario.Activo)
+                return null;
+
             // Mapea el nombre y el identificador específico según el tipo de entidad
             string nombreCompleto = usuario switch
             {
-                Medico m => $"{m.NombreMedico} {m.ApellidoMedico}",
-                Paciente p => $"{p.NombrePaciente} {p.ApellidoPaciente}",
-                _ => usuario.NombreUsuario
+                Administrador _ => "Administrador del Sistema",
+                _ => string.IsNullOrWhiteSpace($"{usuario.Nombre} {usuario.Apellido}".Trim()) ? usuario.NombreUsuario : $"{usuario.Nombre} {usuario.Apellido}".Trim()
             };
 
             string? identificador = usuario switch

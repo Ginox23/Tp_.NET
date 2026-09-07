@@ -1,4 +1,5 @@
-﻿using System;
+using System;
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace WinFormsApp
@@ -30,17 +31,37 @@ namespace WinFormsApp
             {
                 btnSacarTurno.Visible = true;
                 btnVerTurnosMedico.Visible = false;
+                btnCargarMedico.Visible = false;
+                btnCargarEspecialidad.Visible = false;
+                btnGestionAdmin.Visible = false;
+                btnCerrarSesion.Location = new Point(230, 160);
             }
             else if (sesion.Rol.Equals("MEDICO", StringComparison.OrdinalIgnoreCase))
             {
                 btnSacarTurno.Visible = false;
                 btnVerTurnosMedico.Visible = true;
+                btnCargarMedico.Visible = false;
+                btnCargarEspecialidad.Visible = false;
+                btnGestionAdmin.Visible = false;
+                btnCerrarSesion.Location = new Point(230, 160);
+            }
+            else if (sesion.Rol.Equals("ADMIN", StringComparison.OrdinalIgnoreCase))
+            {
+                btnSacarTurno.Visible = false;
+                btnVerTurnosMedico.Visible = false;
+                btnCargarMedico.Visible = true;
+                btnCargarEspecialidad.Visible = true;
+                btnGestionAdmin.Visible = true;
+                btnCerrarSesion.Location = new Point(230, 260);
             }
             else
             {
-                // Para roles administrativos u otros
                 btnSacarTurno.Visible = false;
                 btnVerTurnosMedico.Visible = false;
+                btnCargarMedico.Visible = false;
+                btnCargarEspecialidad.Visible = false;
+                btnGestionAdmin.Visible = false;
+                btnCerrarSesion.Location = new Point(230, 110);
             }
         }
 
@@ -54,6 +75,34 @@ namespace WinFormsApp
         {
             FormSolicitarTurno form = new FormSolicitarTurno();
             form.ShowDialog();
+        }
+
+        private void btnCargarMedico_Click(object sender, EventArgs e)
+        {
+            using (FormCargarMedico form = new FormCargarMedico())
+            {
+                form.ShowDialog();
+            }
+        }
+
+        private void btnCargarEspecialidad_Click(object sender, EventArgs e)
+        {
+            using (FormCargarEspecialidad form = new FormCargarEspecialidad())
+            {
+                form.ShowDialog();
+            }
+        }
+
+        private void btnGestionAdmin_Click(object sender, EventArgs e)
+        {
+            using (FormGestionAdmin form = new FormGestionAdmin())
+            {
+                form.ShowDialog();
+                if (ApiClient.SesionActual == null)
+                {
+                    this.Close();
+                }
+            }
         }
     }
 }
