@@ -1,4 +1,6 @@
-﻿using System;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
@@ -11,7 +13,7 @@ namespace WinFormsApp
     {
         private static readonly HttpClient _httpClient = new HttpClient
         {
-            BaseAddress = new Uri("http://localhost:5000/") // Ajusta el puerto si tu WebAPI usa otro
+            BaseAddress = new Uri("http://localhost:5000/") // Ajustado al puerto de tu WebAPI
         };
 
         private static readonly JsonSerializerOptions _jsonOptions = new JsonSerializerOptions
@@ -51,9 +53,9 @@ namespace WinFormsApp
 
                 return (false, $"Error en el servidor: {response.StatusCode}");
             }
-            catch (HttpRequestException)
+            catch (HttpRequestException ex)
             {
-                return (false, "No se pudo conectar con el servidor. Verifica que la WebAPI esté ejecutándose.");
+                return (false, $"No se pudo conectar con la WebAPI en {_httpClient.BaseAddress}.\nDetalle: {ex.Message}\n\nVerifica qué puerto abrió la WebAPI en Swagger/consola.");
             }
             catch (Exception ex)
             {
@@ -65,12 +67,52 @@ namespace WinFormsApp
         {
             SesionActual = null;
         }
+
+        public static async Task<(bool Exito, string Mensaje)> RegistrarPacienteAsync(PacienteCreacionDTO dto)
+        {
+            try
+            {
+                string jsonString = JsonSerializer.Serialize(dto);
+                var jsonContent = new StringContent(jsonString, Encoding.UTF8, "application/json");
+
+                var response = await _httpClient.PostAsync("pacientes", jsonContent);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    return (true, "Paciente registrado con éxito.");
+                }
+
+                var errorBody = await response.Content.ReadAsStringAsync();
+                try
+                {
+                    using var doc = JsonDocument.Parse(errorBody);
+                    if (doc.RootElement.TryGetProperty("error", out var errorProp))
+                    {
+                        return (false, errorProp.GetString() ?? "Error al registrar paciente.");
+                    }
+                }
+                catch
+                {
+                    // Si no es JSON con propiedad error, se usa el mensaje directo
+                }
+
+                return (false, string.IsNullOrWhiteSpace(errorBody) ? $"Error en el servidor: {response.StatusCode}" : errorBody);
+            }
+            catch (HttpRequestException ex)
+            {
+                return (false, $"No se pudo conectar con la WebAPI en {_httpClient.BaseAddress}.\nDetalle: {ex.Message}\n\nVerifica qué puerto abrió la WebAPI en Swagger/consola.");
+            }
+            catch (Exception ex)
+            {
+                return (false, $"Ocurrió un error inesperado: {ex.Message}");
+            }
+        }
+
         // Método para obtener las especialidades
         public static async Task<List<EspecialidadDTO>> ObtenerEspecialidadesAsync()
         {
             try
             {
-                // Cambiar "api/especialidades" por "especialidades"
                 var response = await _httpClient.GetAsync("especialidades");
 
                 if (response.IsSuccessStatusCode)
@@ -137,5 +179,4 @@ namespace WinFormsApp
             }
         }
     }
-
 }

@@ -14,7 +14,7 @@ namespace Data
         {
             context.Database.Migrate();
 
-            if (context.Usuarios.Any())
+            if (context.Usuarios.Any() || context.Especialidades.Any())
             {
                 return;
             }

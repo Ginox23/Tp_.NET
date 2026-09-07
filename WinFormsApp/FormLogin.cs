@@ -1,4 +1,4 @@
-using System;
+锘縰sing System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -11,7 +11,6 @@ namespace WinFormsApp
             InitializeComponent();
         }
 
-        // M閠odo agregado para resolver la referencia del Designer
         private void Form1_Load(object sender, EventArgs e)
         {
         }
@@ -24,7 +23,7 @@ namespace WinFormsApp
             if (string.IsNullOrEmpty(usuario) || string.IsNullOrEmpty(password))
             {
                 lblMensaje.ForeColor = Color.Red;
-                lblMensaje.Text = "Por favor, ingrese usuario y contrase馻.";
+                lblMensaje.Text = "Por favor, ingrese usuario y contrase帽a.";
                 return;
             }
 
@@ -38,18 +37,46 @@ namespace WinFormsApp
 
             if (exito)
             {
-                lblMensaje.ForeColor = Color.Green;
-                lblMensaje.Text = $"ienvenido {ApiClient.SesionActual?.NombreCompleto}!";
+                txtPassword.Clear();
+                lblMensaje.Text = string.Empty;
 
-                // Abrir FormMain y ocultar el Login actual
-                FormMain mainForm = new FormMain();
-                mainForm.Show();
                 this.Hide();
+
+                using (FormMain mainForm = new FormMain())
+                {
+                    mainForm.ShowDialog();
+                }
+
+                // Al volver de FormMain:
+                if (ApiClient.SesionActual == null)
+                {
+                    // Se cerr贸 sesi贸n intencionalmente: volvemos a mostrar la pantalla de login
+                    this.Show();
+                    txtPassword.Focus();
+                }
+                else
+                {
+                    // Se cerr贸 FormMain mediante la cruz de Windows (X): cerramos la app por completo
+                    this.Close();
+                }
             }
             else
             {
                 lblMensaje.ForeColor = Color.Red;
                 lblMensaje.Text = mensaje;
+            }
+        }
+
+        private void lnkRegistrarse_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        {
+            using var formRegistro = new FormRegistroPaciente();
+            if (formRegistro.ShowDialog() == DialogResult.OK)
+            {
+                txtUsuario.Text = formRegistro.DniRegistrado;
+                txtPassword.Clear();
+                txtPassword.Focus();
+                lblMensaje.ForeColor = Color.Green;
+                lblMensaje.Text = "Registro exitoso. Ingrese su contrase帽a para iniciar sesi贸n.";
             }
         }
     }

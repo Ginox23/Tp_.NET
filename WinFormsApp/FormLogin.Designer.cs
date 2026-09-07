@@ -1,4 +1,4 @@
-﻿namespace WinFormsApp
+namespace WinFormsApp
 {
     partial class FormLogin
     {
@@ -33,6 +33,7 @@
             label2 = new Label();
             txtPassword = new TextBox();
             btnLogin = new Button();
+            lnkRegistrarse = new LinkLabel();
             lblMensaje = new Label();
             SuspendLayout();
             // 
@@ -67,6 +68,7 @@
             txtPassword.Name = "txtPassword";
             txtPassword.Size = new Size(213, 27);
             txtPassword.TabIndex = 3;
+            txtPassword.UseSystemPasswordChar = true;
             // 
             // btnLogin
             // 
@@ -78,13 +80,24 @@
             btnLogin.UseVisualStyleBackColor = true;
             btnLogin.Click += btnLogin_Click;
             // 
+            // lnkRegistrarse
+            // 
+            lnkRegistrarse.AutoSize = true;
+            lnkRegistrarse.Location = new Point(213, 242);
+            lnkRegistrarse.Name = "lnkRegistrarse";
+            lnkRegistrarse.Size = new Size(228, 20);
+            lnkRegistrarse.TabIndex = 6;
+            lnkRegistrarse.TabStop = true;
+            lnkRegistrarse.Text = "¿No tenés cuenta? Registrate acá";
+            lnkRegistrarse.LinkClicked += lnkRegistrarse_LinkClicked;
+            // 
             // lblMensaje
             // 
             lblMensaje.AutoSize = true;
             lblMensaje.BackColor = Color.Transparent;
             lblMensaje.ForeColor = SystemColors.ActiveCaptionText;
-            lblMensaje.Location = new Point(188, 235);
-            lblMensaje.MaximumSize = new Size(0, 30);
+            lblMensaje.Location = new Point(188, 275);
+            lblMensaje.MaximumSize = new Size(350, 40);
             lblMensaje.Name = "lblMensaje";
             lblMensaje.Size = new Size(265, 20);
             lblMensaje.TabIndex = 5;
@@ -95,6 +108,7 @@
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1195, 712);
+            Controls.Add(lnkRegistrarse);
             Controls.Add(lblMensaje);
             Controls.Add(btnLogin);
             Controls.Add(txtPassword);
@@ -102,7 +116,7 @@
             Controls.Add(txtUsuario);
             Controls.Add(label1);
             Name = "Form1";
-            Text = "Form1";
+            Text = "Inicio de Sesión";
             Load += Form1_Load;
             ResumeLayout(false);
             PerformLayout();
@@ -115,6 +129,7 @@
         private Label label2;
         private TextBox txtPassword;
         private Button btnLogin;
+        private LinkLabel lnkRegistrarse;
         private Label lblMensaje;
     }
 }

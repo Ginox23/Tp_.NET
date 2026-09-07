@@ -1,4 +1,4 @@
-﻿
+
 
 namespace DTOs
 {
@@ -13,5 +13,6 @@ namespace DTOs
         public required string EmailPaciente { get; set; }
         public required string FechaNacPaciente { get; set; }
         public required string DniPaciente { get; set; }
+        public required string Contrasena { get; set; }
     }
 }

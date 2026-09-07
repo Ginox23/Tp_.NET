@@ -1,3 +1,4 @@
+using System.Globalization;
 using Data;
 using Domain.Model;
 using DTOs;
@@ -15,6 +16,11 @@ namespace Application.Services
 
         public async Task<PacienteDTO> AddAsync(PacienteCreacionDTO dto)
         {
+            if (string.IsNullOrWhiteSpace(dto.Contrasena))
+            {
+                throw new ArgumentException("La contraseña no puede ser vacía.");
+            }
+
             // Validar que el email no esté duplicado
             if (await pacienteRepository.EmailExistsAsync(dto.EmailPaciente))
             {
@@ -26,6 +32,14 @@ namespace Application.Services
                 throw new ArgumentException($"Ya existe un paciente con el DNI '{dto.DniPaciente}'.");
             }
 
+            if (!DateTime.TryParseExact(dto.FechaNacPaciente, new[] { "dd/MM/yyyy", "yyyy-MM-dd", "d/M/yyyy" }, CultureInfo.InvariantCulture, DateTimeStyles.None, out var fechaNacParsed))
+            {
+                if (!DateTime.TryParse(dto.FechaNacPaciente, out fechaNacParsed))
+                {
+                    throw new ArgumentException("El formato de fecha de nacimiento no es válido. Use dd/MM/yyyy.", nameof(dto.FechaNacPaciente));
+                }
+            }
+
             var fechaAlta = DateTime.Now;
             Paciente paciente = new Paciente(
                 nombrePaciente: dto.NombrePaciente,
@@ -33,10 +47,12 @@ namespace Application.Services
                 direccionPaciente: dto.DireccionPaciente,
                 telefonoPaciente: dto.TelefonoPaciente,
                 emailPaciente: dto.EmailPaciente,
-                fechaNacPaciente: DateTime.Parse(dto.FechaNacPaciente),
+                fechaNacPaciente: fechaNacParsed,
                 dniPaciente: dto.DniPaciente,
                 fechaAltaPaciente: fechaAlta,
-                idPaciente: 0
+                idPaciente: 0,
+                nombreUsuario: dto.DniPaciente,
+                contrasena: dto.Contrasena
             );
             await pacienteRepository.AddAsync(paciente);
 

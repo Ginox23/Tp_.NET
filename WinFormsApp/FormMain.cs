@@ -44,18 +44,9 @@ namespace WinFormsApp
             }
         }
 
-        private void btnCerrarSesion_Click(object sender, EventArgs e)
-        {
-
-        }
-
         private void btnCerrarSesion_Click_1(object sender, EventArgs e)
         {
             ApiClient.CerrarSesion();
-
-            // Reabrir pantalla de Login y cerrar el Main
-            FormLogin loginForm = new FormLogin();
-            loginForm.Show();
             this.Close();
         }
 
