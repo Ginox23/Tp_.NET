@@ -5,6 +5,30 @@ namespace API.Clients
 {
     public class AtencionApiClient : BaseApiClient
     {
+        public static async Task<IEnumerable<TurnoDTO>> GetAllAsync()
+        {
+            using var client = CreateHttpClient();
+            var response = await client.GetAsync("atenciones");
+            if(!response.IsSuccessStatusCode)
+            {
+                var error = await response.Content.ReadAsStringAsync();
+                throw new Exception($"Error al obtener los turnos. Status: {response.StatusCode}. Detalle: {error}");
+            }
+            var turnos = await response.Content.ReadFromJsonAsync<IEnumerable<TurnoDTO>>();
+            return turnos ?? new List<TurnoDTO>();
+        }
+        public static async Task<IEnumerable<TurnoDTO>> GetByPacienteAsync(int idPaciente)
+        {
+            using var client = CreateHttpClient();
+            var response = await client.GetAsync($"atenciones/paciente/{idPaciente}");
+            if(!response.IsSuccessStatusCode)
+            {
+                var error = await response.Content.ReadAsStringAsync();
+                throw new Exception($"Error al obtener los turnos del paciente. Status: {response.StatusCode}. Detalle: {error}");
+            }
+            var turnos = await response.Content.ReadFromJsonAsync<IEnumerable<TurnoDTO>>();
+            return turnos ?? new List<TurnoDTO>();
+        }
         public static async Task<IEnumerable<TurnoDTO>> GetByMedicoAsync(string nroMatricula)
         {
             using var client = CreateHttpClient();

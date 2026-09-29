@@ -1,0 +1,127 @@
+﻿@page "/login"
+
+@using DTOs
+@using API.Clients
+@using Blazor.Server.Services
+@inject UserSessionService Session
+@inject NavigationManager Navigation
+
+<PageTitle>Iniciar sesión</PageTitle>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+
+            <div class="card shadow">
+                <div class="card-body">
+
+                    <h2 class="text-center mb-4">
+                        Iniciar sesión
+                    </h2>
+
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Usuario
+                        </label>
+
+                        <input class="form-control"
+                               @bind="nombreUsuario"
+                               placeholder="Ingrese su usuario" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Contraseña
+                        </label>
+
+                        <input class="form-control"
+                               type="password"
+                               @bind="contrasena"
+                               placeholder="Ingrese su contraseña" />
+                    </div>
+
+                    <button class="btn btn-primary w-100"
+                            @onclick="LoginUser"
+                            disabled="@loading">
+                        @(loading ? "Ingresando..." : "Ingresar")
+                    </button>
+
+                    @if (!string.IsNullOrEmpty(errorMessage))
+                    {
+                        <div class="alert alert-danger mt-3">
+                            @errorMessage
+                        </div>
+                    }
+
+                    @if (usuario != null)
+                    {
+                        <div class="alert alert-success mt-3">
+                            Bienvenido, @usuario.NombreCompleto
+                            <br />
+                            Rol: @usuario.Rol
+                        </div>
+                    }
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@code {
+    private string nombreUsuario = string.Empty;
+    private string contrasena = string.Empty;
+
+    private UserSessionDto? usuario;
+
+    private bool loading;
+    private string errorMessage = string.Empty;
+
+    private async Task LoginUser()
+    {
+        try
+        {
+            loading = true;
+            errorMessage = string.Empty;
+            usuario = null;
+
+            if (string.IsNullOrWhiteSpace(nombreUsuario))
+            {
+                errorMessage = "Debe ingresar un usuario.";
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(contrasena))
+            {
+                errorMessage = "Debe ingresar una contraseña.";
+                return;
+            }
+
+            var dto = new LoginDto
+            {
+                NombreUsuario = nombreUsuario,
+                Contrasena = contrasena
+            };
+
+            usuario = await LoginApiClient.LoginAsync(dto);
+            if (usuario == null)
+            {
+                errorMessage = "Usuario o contraseña incorrectos.";
+                return;
+            }
+
+            Session.IniciarSesion(usuario);
+
+            Navigation.NavigateTo("/");
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+}

@@ -1,0 +1,97 @@
+﻿@page "/turnos-paciente";
+
+@using DTOs;
+@using API.Clients;
+@using Blazor.Server.Services;
+@inject UserSessionService Session;
+
+<PageTitle>Mis turnos</PageTitle>
+<h1>Mis turnos</h1>
+
+@if (loading)
+{
+    <p>Cargando turnos...</p>
+}
+else if (!string.IsNullOrEmpty(errorMessage))
+{
+    <p class="text-danger">@errorMessage</p>
+}
+else if (turnos.Count == 0)
+{
+    <p>No tiene turnos asignados.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Hora</th>
+                <th>Médico</th>
+                <th>Matrícula</th>
+                <th>Nro. Ingreso</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var turno in turnos)
+            {
+                <tr>
+                    <td>@turno.FechaAtencion.ToString("dd/MM/yyyy")</td>
+                    <td>@turno.HoraAtencion</td>
+                    <td>@turno.NombreMedico</td>
+                    <td>@turno.NroMatricula</td>
+                    <td>@turno.NroIngresoAtencion</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<TurnoDTO> turnos = new();
+
+    private bool loading = true;
+    private string errorMessage = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadTurnos();
+    }
+
+    private async Task LoadTurnos()
+    {
+        try
+        {
+            loading = true;
+            errorMessage = string.Empty;
+
+            if (!Session.EstaLogueado)
+            {
+                errorMessage = "Debe iniciar sesión para consultar sus turnos.";
+                return;
+            }
+
+            if (!Session.EsPaciente)
+            {
+                errorMessage = "No tiene permisos para consultar esta página.";
+                return;
+            }
+
+            var idPaciente = Session.Usuario!.IdUsuario;
+
+            var resultado = await AtencionApiClient
+                .GetByPacienteAsync(idPaciente);
+
+            turnos = resultado.ToList();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+}

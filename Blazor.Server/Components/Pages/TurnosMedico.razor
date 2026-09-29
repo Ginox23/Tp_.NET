@@ -2,10 +2,17 @@
 
 @using DTOs
 @using API.Clients
+@using Blazor.Server.Services
 
-<PageTitle>Mis Turnos</PageTitle>
+@inject UserSessionService Session
 
-<h1>Mis Turnos Asignados</h1>
+<PageTitle>
+    @(Session.EsAdministrador ? "Todos los turnos" : "Mis turnos")
+</PageTitle>
+
+<h1>
+    @(Session.EsAdministrador ? "Todos los turnos" : "Mis turnos asignados")
+</h1>
 
 @if (loading)
 {
@@ -17,7 +24,7 @@ else if (!string.IsNullOrEmpty(errorMessage))
 }
 else if (turnos.Count == 0)
 {
-    <p>No tiene turnos asignados.</p>
+    <p>No hay turnos para mostrar.</p>
 }
 else
 {
@@ -28,6 +35,13 @@ else
                 <th>Hora</th>
                 <th>Paciente</th>
                 <th>DNI</th>
+
+                @if (Session.EsAdministrador)
+                {
+                    <th>Médico</th>
+                    <th>Matrícula</th>
+                }
+
                 <th>Nro. Ingreso</th>
             </tr>
         </thead>
@@ -40,6 +54,13 @@ else
                     <td>@turno.HoraAtencion</td>
                     <td>@turno.NombrePaciente @turno.ApellidoPaciente</td>
                     <td>@turno.DniPaciente</td>
+
+                    @if (Session.EsAdministrador)
+                    {
+                        <td>@turno.NombreMedico</td>
+                        <td>@turno.NroMatricula</td>
+                    }
+
                     <td>@turno.NroIngresoAtencion</td>
                 </tr>
             }
@@ -49,16 +70,9 @@ else
 
 @code {
     private List<TurnoDTO> turnos = new();
+
     private bool loading = true;
     private string errorMessage = string.Empty;
-
-    // Por ahora usamos una matrícula fija para probar la comunicación.
-    private string nroMatricula = "MAT-1234";
-
-    protected override async Task OnInitializedAsync()
-    {
-        await LoadTurnos();
-    }
 
     private async Task LoadTurnos()
     {
@@ -67,10 +81,31 @@ else
             loading = true;
             errorMessage = string.Empty;
 
-            var resultado = await AtencionApiClient
-                .GetByMedicoAsync(nroMatricula);
+            if (Session.EsAdministrador)
+            {
+                var resultado = await AtencionApiClient.GetAllAsync();
 
-            turnos = resultado.ToList();
+                turnos = resultado.ToList();
+            }
+            else if (Session.EsMedico)
+            {
+                var nroMatricula = Session.Usuario?.IdentificadorEspecifico;
+
+                if (string.IsNullOrWhiteSpace(nroMatricula))
+                {
+                    errorMessage = "No se pudo obtener la matrícula del médico.";
+                    return;
+                }
+
+                var resultado = await AtencionApiClient
+                    .GetByMedicoAsync(nroMatricula);
+
+                turnos = resultado.ToList();
+            }
+            else
+            {
+                errorMessage = "No tiene permisos para consultar turnos.";
+            }
         }
         catch (Exception ex)
         {
@@ -80,5 +115,10 @@ else
         {
             loading = false;
         }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadTurnos();
     }
 }

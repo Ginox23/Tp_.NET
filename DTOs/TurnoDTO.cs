@@ -9,5 +9,7 @@ namespace DTOs
     public string NombrePaciente { get; set; }
     public string ApellidoPaciente { get; set; }
     public string DniPaciente { get; set; }
+    public string NombreMedico { get; set; }
+    public string NroMatricula { get; set; }
     }
 }

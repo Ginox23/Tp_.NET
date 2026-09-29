@@ -125,6 +125,7 @@ namespace Data
                 entity.Ignore(e => e.NombrePaciente);
                 entity.Ignore(e => e.ApellidoPaciente);
                 entity.Ignore(e => e.TelefonoPaciente);
+                entity.Ignore(e => e.IdPaciente);
 
                 entity.Property(e => e.DireccionPaciente)
                     .IsRequired()
