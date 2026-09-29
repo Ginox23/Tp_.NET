@@ -41,6 +41,7 @@ namespace Application.Services
             }
 
             var fechaAlta = DateTime.Now;
+            string hashContrasena = BCrypt.Net.BCrypt.HashPassword(dto.Contrasena);
             Paciente paciente = new Paciente(
                 nombrePaciente: dto.NombrePaciente,
                 apellidoPaciente: dto.ApellidoPaciente,
@@ -52,7 +53,7 @@ namespace Application.Services
                 fechaAltaPaciente: fechaAlta,
                 idPaciente: 0,
                 nombreUsuario: dto.DniPaciente,
-                contrasena: dto.Contrasena
+                contrasena: hashContrasena
             );
             await pacienteRepository.AddAsync(paciente);
 

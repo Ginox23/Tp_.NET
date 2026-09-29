@@ -31,7 +31,7 @@ namespace Application.Services
                 IdEspecialidad = medico.IdEspecialidad,
                 Especialidad = new EspecialidadDTO
                 {
-                    IdEspecialidad = medico.Especialidad.IdEspecialidad,
+                    IdEspecialidad = medico.Especialidad!.IdEspecialidad,
                     NombreEspecialidad = medico.Especialidad.NombreEspecialidad,
                     Description = medico.Especialidad.Description
                 }
@@ -51,7 +51,7 @@ namespace Application.Services
                 IdEspecialidad = medico.IdEspecialidad,
                 Especialidad = new EspecialidadDTO
                 {
-                    IdEspecialidad = medico.Especialidad.IdEspecialidad,
+                    IdEspecialidad = medico.Especialidad!.IdEspecialidad,
                     NombreEspecialidad = medico.Especialidad.NombreEspecialidad,
                     Description = medico.Especialidad.Description
                 }
@@ -84,14 +84,15 @@ namespace Application.Services
             {
                 throw new ArgumentException("La especialidad ingresada no existe en el sistema.");
             }
-            // Crear el objeto de dominio Medico
             Medico medico = new Medico(
                 dto.NroMatricula,
                 dto.NombreMedico,
                 dto.ApellidoMedico,
                 dto.TelefonoMedico,
                 especialidad.IdEspecialidad,
-                especialidad
+                especialidad,
+                nombreUsuario: dto.NroMatricula,
+                contrasena: BCrypt.Net.BCrypt.HashPassword(dto.NroMatricula)
             );
 
             await medicoRepository.AddAsync(medico);

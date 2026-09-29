@@ -7,7 +7,7 @@ namespace WebAPI
     {
         public static void MapLoginEndpoints(this IEndpointRouteBuilder app)
         {
-            app.MapPost("/api/auth/login", async (LoginDto dto, ILoginService loginService) =>
+            app.MapPost("/auth/login", async (LoginDto dto, ILoginService loginService) =>
             {
                 var result = await loginService.LoginAsync(dto);
                 if (result == null)

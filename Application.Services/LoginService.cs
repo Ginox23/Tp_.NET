@@ -16,14 +16,12 @@ namespace Application.Services
 
         public async Task<UserSessionDto?> LoginAsync(LoginDto loginDto)
         {
-            // Busca directamente sobre la tabla/DbSet base 'Usuarios' (TPH)
+            // Buscar solo por nombre de usuario (ya no comparamos contraseña en SQL)
             var usuario = await _context.Usuarios
-                .FirstOrDefaultAsync(u => u.NombreUsuario == loginDto.NombreUsuario
-                                       && u.Contrasena == loginDto.Contrasena);
-
-            if (usuario == null)
+                .FirstOrDefaultAsync(u => u.NombreUsuario == loginDto.NombreUsuario);
+            // Verificar hash + estado activo
+            if (usuario == null || !BCrypt.Net.BCrypt.Verify(loginDto.Contrasena, usuario.Contrasena))
                 return null;
-
             if (!usuario.Activo)
                 return null;
 

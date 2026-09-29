@@ -38,7 +38,7 @@ namespace Data
 
         public async Task<IEnumerable<Medico>> GetAllAsync()
         {
-            return await context.Medicos.Include(m => m.Especialidad).OrderBy(m => m.ApellidoMedico).ToListAsync();
+            return await context.Medicos.Include(m => m.Especialidad).OrderBy(m => m.Apellido).ToListAsync();
         }
 
         public async Task<bool> UpdateAsync(Medico medico)

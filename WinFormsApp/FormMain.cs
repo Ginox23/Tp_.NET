@@ -104,5 +104,13 @@ namespace WinFormsApp
                 }
             }
         }
+        private void btnVerTurnosMedico_Click(object sender, EventArgs e)
+        {
+
+            using (var form = new FormTurnosMedico())
+            {
+                form.ShowDialog();
+            }
+        }
     }
 }

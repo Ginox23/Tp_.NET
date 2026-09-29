@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Data.Migrations
 {
     [DbContext(typeof(TurnosMedicosContext))]
-    [Migration("20260904215319_HerenciaUsuario")]
-    partial class HerenciaUsuario
+    [Migration("20260907152515_TPT_Inicial")]
+    partial class TPT_Inicial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

@@ -38,7 +38,7 @@ namespace WinFormsApp
                 string jsonString = JsonSerializer.Serialize(loginDto);
                 var jsonContent = new StringContent(jsonString, Encoding.UTF8, "application/json");
 
-                var response = await _httpClient.PostAsync("api/auth/login", jsonContent);
+                var response = await _httpClient.PostAsync("auth/login", jsonContent);
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -439,6 +439,20 @@ namespace WinFormsApp
                 System.Diagnostics.Debug.WriteLine($"Error al obtener médicos: {ex.Message}");
             }
             return new List<MedicoDTO>();
+        }
+        public static async Task<List<TurnoDTO>> ObtenerTurnosMedicoAsync(string nroMatricula)
+        {
+            try
+            {
+                var response = await _httpClient.GetAsync($"api/atenciones/medico/{nroMatricula}");
+                if (response.IsSuccessStatusCode)
+                {
+                    var json = await response.Content.ReadAsStringAsync();
+                    return JsonSerializer.Deserialize<List<TurnoDTO>>(json, _jsonOptions) ?? new List<TurnoDTO>();
+                }
+            }
+            catch { }
+            return new List<TurnoDTO>();
         }
     }
 }

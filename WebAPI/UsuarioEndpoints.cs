@@ -9,8 +9,8 @@ namespace WebAPI
     {
         public static void MapUsuarioEndpoints(this WebApplication app)
         {
-            // GET /api/usuarios (permite filtrar opcionalmente por ?rol=PACIENTE o ?rol=MEDICO)
-            app.MapGet("/api/usuarios", async (string? rol, TurnosMedicosContext context) =>
+            // GET /usuarios (permite filtrar opcionalmente por ?rol=PACIENTE o ?rol=MEDICO)
+            app.MapGet("/usuarios", async (string? rol, TurnosMedicosContext context) =>
             {
                 var query = context.Usuarios.AsQueryable();
                 if (!string.IsNullOrWhiteSpace(rol))
@@ -24,8 +24,8 @@ namespace WebAPI
             .WithName("GetAllUsuarios")
             .WithOpenApi();
 
-            // GET /api/usuarios/{nombreUsuario}
-            app.MapGet("/api/usuarios/{nombreUsuario}", async (string nombreUsuario, TurnosMedicosContext context) =>
+            // GET /usuarios/{nombreUsuario}
+            app.MapGet("/usuarios/{nombreUsuario}", async (string nombreUsuario, TurnosMedicosContext context) =>
             {
                 var usuario = await context.Usuarios.FirstOrDefaultAsync(u => u.NombreUsuario.ToLower() == nombreUsuario.ToLower());
                 if (usuario == null)
@@ -38,8 +38,8 @@ namespace WebAPI
             .WithName("GetUsuarioByNombre")
             .WithOpenApi();
 
-            // PUT /api/usuarios/{nombreUsuario}/baja-logica
-            app.MapPut("/api/usuarios/{nombreUsuario}/baja-logica", async (string nombreUsuario, TurnosMedicosContext context) =>
+            // PUT /usuarios/{nombreUsuario}/baja-logica
+            app.MapPut("/usuarios/{nombreUsuario}/baja-logica", async (string nombreUsuario, TurnosMedicosContext context) =>
             {
                 var usuario = await context.Usuarios.FirstOrDefaultAsync(u => u.NombreUsuario.ToLower() == nombreUsuario.ToLower());
                 if (usuario == null)
@@ -60,8 +60,9 @@ namespace WebAPI
             .WithName("BajaLogicaUsuario")
             .WithOpenApi();
 
-            // PUT /api/usuarios/{nombreUsuario}/activar
-            app.MapPut("/api/usuarios/{nombreUsuario}/activar", async (string nombreUsuario, TurnosMedicosContext context) =>
+            // PUT /usuarios/{nombreUsuario}/activar
+            // Deberia ser patch?
+            app.MapPut("/usuarios/{nombreUsuario}/activar", async (string nombreUsuario, TurnosMedicosContext context) =>
             {
                 var usuario = await context.Usuarios.FirstOrDefaultAsync(u => u.NombreUsuario.ToLower() == nombreUsuario.ToLower());
                 if (usuario == null)

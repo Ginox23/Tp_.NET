@@ -21,6 +21,10 @@ builder.Services.AddScoped<IMedicoService, MedicoService>();
 builder.Services.AddScoped<IEspecialidadRepository, EspecialidadRepository>();
 builder.Services.AddScoped<IEspecialidadService, EspecialidadService>();
 
+// Add Dependency Injection (Atenciones)
+builder.Services.AddScoped<IAtencionRepository, AtencionRepository>();
+builder.Services.AddScoped<IAtencionService, AtencionService>();
+
 builder.Services.AddScoped<ILoginService, LoginService>();
 
 // Registra TurnosMedicosContext en la aplicaci�n para que ASP.NET Core pueda crear y utilizar el contexto de Entity Framework Core.
@@ -58,5 +62,6 @@ app.MapEspecialidadEndpoints();
 app.MapMedicoEndpoints();
 app.MapLoginEndpoints();
 app.MapUsuarioEndpoints();
+app.MapAtencionEndpoints();
 
 app.Run();

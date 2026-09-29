@@ -1,0 +1,84 @@
+@page "/turnos-medico"
+
+@using DTOs
+@using API.Clients
+
+<PageTitle>Mis Turnos</PageTitle>
+
+<h1>Mis Turnos Asignados</h1>
+
+@if (loading)
+{
+    <p>Cargando turnos...</p>
+}
+else if (!string.IsNullOrEmpty(errorMessage))
+{
+    <p class="text-danger">@errorMessage</p>
+}
+else if (turnos.Count == 0)
+{
+    <p>No tiene turnos asignados.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Hora</th>
+                <th>Paciente</th>
+                <th>DNI</th>
+                <th>Nro. Ingreso</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var turno in turnos)
+            {
+                <tr>
+                    <td>@turno.FechaAtencion.ToString("dd/MM/yyyy")</td>
+                    <td>@turno.HoraAtencion</td>
+                    <td>@turno.NombrePaciente @turno.ApellidoPaciente</td>
+                    <td>@turno.DniPaciente</td>
+                    <td>@turno.NroIngresoAtencion</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<TurnoDTO> turnos = new();
+    private bool loading = true;
+    private string errorMessage = string.Empty;
+
+    // Por ahora usamos una matrícula fija para probar la comunicación.
+    private string nroMatricula = "MAT-1234";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadTurnos();
+    }
+
+    private async Task LoadTurnos()
+    {
+        try
+        {
+            loading = true;
+            errorMessage = string.Empty;
+
+            var resultado = await AtencionApiClient
+                .GetByMedicoAsync(nroMatricula);
+
+            turnos = resultado.ToList();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+}

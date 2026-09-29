@@ -1,0 +1,161 @@
+﻿@page "/crear-turno"
+@rendermode InteractiveServer
+
+@using DTOs
+@using API.Clients
+
+<PageTitle>Crear Turno</PageTitle>
+
+<h1>Crear Turno</h1>
+
+@if (loading)
+{
+    <p>Cargando pacientes y médicos...</p>
+}
+else
+{
+    <div class="mb-3">
+        <label class="form-label">Paciente</label>
+
+        <select class="form-select" @bind="idPaciente">
+            <option value="0">Seleccione un paciente</option>
+
+            @foreach (var paciente in pacientes)
+            {
+                <option value="@paciente.IdPaciente">
+                    @paciente.NombrePaciente @paciente.ApellidoPaciente - DNI @paciente.DniPaciente
+                </option>
+            }
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Médico</label>
+
+        <select class="form-select" @bind="nroMatricula">
+            <option value="">Seleccione un médico</option>
+
+            @foreach (var medico in medicos)
+            {
+                <option value="@medico.NroMatricula">
+                    @medico.NombreMedico @medico.ApellidoMedico - @medico.NroMatricula
+                </option>
+            }
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Fecha y hora</label>
+
+        <input class="form-control"
+               type="datetime-local"
+               @bind="fechaHora" />
+    </div>
+
+    <button class="btn btn-primary"
+            @onclick="CreateAtention"
+            disabled="@creating">
+        @(creating ? "Creando..." : "Crear turno")
+    </button>
+}
+
+@if (!string.IsNullOrEmpty(mensaje))
+{
+    <div class="alert alert-success mt-3">
+        @mensaje
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger mt-3">
+        @errorMessage
+    </div>
+}
+
+@code {
+    private List<PacienteDTO> pacientes = new();
+    private List<MedicoDTO> medicos = new();
+
+    private int idPaciente;
+    private string nroMatricula = string.Empty;
+    private DateTime fechaHora = DateTime.Now;
+
+    private bool loading = true;
+    private bool creating = false;
+
+    private string mensaje = string.Empty;
+    private string errorMessage = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        try
+        {
+            loading = true;
+            errorMessage = string.Empty;
+
+            var pacientesResult = await PacienteApiClient.GetAllAsync();
+            pacientes = pacientesResult.ToList();
+
+            var medicosResult = await MedicoApiClient.GetAllAsync();
+            medicos = medicosResult.ToList();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+
+    private async Task CreateAtention()
+    {
+        try
+        {
+            mensaje = string.Empty;
+            errorMessage = string.Empty;
+
+            if (idPaciente <= 0)
+            {
+                errorMessage = "Debe seleccionar un paciente.";
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(nroMatricula))
+            {
+                errorMessage = "Debe seleccionar un médico.";
+                return;
+            }
+
+            creating = true;
+
+            var dto = new CrearTurnoDTO
+            {
+                IdPaciente = idPaciente,
+                NroMatricula = nroMatricula,
+                FechaHora = fechaHora
+            };
+
+            var turno = await AtencionApiClient.AddAsync(dto);
+
+            mensaje =
+                $"Turno creado correctamente. " +
+                $"ID: {turno.IdAtencion}";
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            creating = false;
+        }
+    }
+}

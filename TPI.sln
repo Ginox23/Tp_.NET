@@ -15,6 +15,12 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WebAPI", "WebAPI\WebAPI.csp
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WinFormsApp", "WinFormsApp\WinFormsApp.csproj", "{A6117FF4-623F-416B-8E34-EFE2065A6477}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "API.Clients", "API.Clients\API.Clients.csproj", "{5F2D89DF-F8DF-4D26-8E62-199BBCF00BC9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Blazor.Server", "Blazor.Server\Blazor.Server.csproj", "{0754CA29-996F-42A6-86D4-FF4E62C233EE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TurnosMedicos.WinForms", "TurnosMedicos.WinForms1\TurnosMedicos.WinForms.csproj", "{BD87433E-BBBF-1175-60EE-0132B3BE4B50}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -45,6 +51,18 @@ Global
 		{A6117FF4-623F-416B-8E34-EFE2065A6477}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A6117FF4-623F-416B-8E34-EFE2065A6477}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A6117FF4-623F-416B-8E34-EFE2065A6477}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5F2D89DF-F8DF-4D26-8E62-199BBCF00BC9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5F2D89DF-F8DF-4D26-8E62-199BBCF00BC9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5F2D89DF-F8DF-4D26-8E62-199BBCF00BC9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5F2D89DF-F8DF-4D26-8E62-199BBCF00BC9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0754CA29-996F-42A6-86D4-FF4E62C233EE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0754CA29-996F-42A6-86D4-FF4E62C233EE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0754CA29-996F-42A6-86D4-FF4E62C233EE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0754CA29-996F-42A6-86D4-FF4E62C233EE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BD87433E-BBBF-1175-60EE-0132B3BE4B50}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BD87433E-BBBF-1175-60EE-0132B3BE4B50}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BD87433E-BBBF-1175-60EE-0132B3BE4B50}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BD87433E-BBBF-1175-60EE-0132B3BE4B50}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

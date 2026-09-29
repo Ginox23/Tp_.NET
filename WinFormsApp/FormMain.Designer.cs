@@ -75,6 +75,7 @@
             btnVerTurnosMedico.TabIndex = 3;
             btnVerTurnosMedico.Text = "Ver Mis Turnos Asignados";
             btnVerTurnosMedico.UseVisualStyleBackColor = true;
+            btnVerTurnosMedico.Click += btnVerTurnosMedico_Click;
             // 
             // btnCargarMedico
             // 

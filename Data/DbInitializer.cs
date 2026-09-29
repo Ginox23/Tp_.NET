@@ -42,7 +42,7 @@ namespace Data
             // 2. Crear un Administrador si no existe (prioridad para que el acceso admin nunca falle)
             if (!context.Usuarios.Any(u => u.NombreUsuario == "admin"))
             {
-                var admin = new Administrador("admin", "123456", "Admin", "Sistema", "0000000000");
+                var admin = new Administrador("admin", BCrypt.Net.BCrypt.HashPassword("123456"), "Admin", "Sistema", "0000000000");
                 context.Usuarios.Add(admin);
                 context.SaveChanges();
             }
@@ -52,7 +52,7 @@ namespace Data
             {
                 var medico = new Medico(
                     nombreUsuario: "MAT-1234",
-                    contrasena: "123456",
+                    contrasena: BCrypt.Net.BCrypt.HashPassword("123456"),
                     nroMatricula: "MAT-1234",
                     nombreMedico: "Carlos",
                     apellidoMedico: "Gomez",
@@ -69,7 +69,7 @@ namespace Data
             {
                 var paciente = new Paciente(
                     nombreUsuario: "12345678",
-                    contrasena: "123456",
+                    contrasena: BCrypt.Net.BCrypt.HashPassword("123456"),
                     nombrePaciente: "Juan",
                     apellidoPaciente: "Perez",
                     direccionPaciente: "Calle Falsa 123",

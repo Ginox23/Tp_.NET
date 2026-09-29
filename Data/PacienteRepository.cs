@@ -14,12 +14,12 @@ namespace Data
 
         public async Task<IEnumerable<Paciente>> GetAllAsync()
         {
-            return await context.Pacientes.OrderBy(a => a.ApellidoPaciente).ToListAsync();
+            return await context.Pacientes.OrderBy(a => a.Apellido).ToListAsync();
         }
 
         public async Task<Paciente?> GetAsync(int idPaciente)
         {
-            return await context.Pacientes.FirstOrDefaultAsync(p => p.IdPaciente == idPaciente);
+            return await context.Pacientes.FirstOrDefaultAsync(p => p.IdUsuario == idPaciente);
         }
 
         public async Task AddAsync(Paciente paciente)
