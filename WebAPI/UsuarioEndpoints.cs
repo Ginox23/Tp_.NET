@@ -1,4 +1,5 @@
-﻿using Data;
+﻿using Application.Services;
+using Data;
 using Domain.Model;
 using DTOs;
 using Microsoft.EntityFrameworkCore;
@@ -37,6 +38,31 @@ namespace WebAPI
             })
             .WithName("GetUsuarioByNombre")
             .WithOpenApi();
+
+            app.MapGet("/usuarios/pendientes", async (IUsuarioService usuarioService) =>
+            {
+                var usuarios = await usuarioService.GetPendientesAsync();
+
+                return Results.Ok(usuarios);
+            }) .WithName("GetUsuariosPendientes") .WithOpenApi();
+
+            app.MapDelete("/usuarios/{idUsuario}/rechazar",async (int idUsuario, IUsuarioService usuarioService) =>
+            {
+                try
+                {
+                    await usuarioService.RechazarAsync(idUsuario);
+
+                    return Results.Ok(new {mensaje = "Registro rechazado correctamente."});
+                }
+                catch (ArgumentException ex)
+                {
+                    return Results.NotFound(new{error = ex.Message});
+                }
+                catch (InvalidOperationException ex)
+                {
+                    return Results.BadRequest(new{error = ex.Message});
+                }
+            }) .WithName("RechazarUsuarioPendiente").WithOpenApi();
 
             // PUT /usuarios/{nombreUsuario}/baja-logica
             app.MapPut("/usuarios/{nombreUsuario}/baja-logica", async (string nombreUsuario, TurnosMedicosContext context) =>

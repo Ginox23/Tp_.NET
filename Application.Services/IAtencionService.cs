@@ -11,5 +11,8 @@ namespace Application.Services
     public interface IAtencionService
     {
         Task<TurnoDTO> AddAsync(CrearTurnoDTO dto);
+        Task ConfirmarAsync(int idAtencion);
+
+        Task CancelarAsync(int idAtencion);
     }
 }

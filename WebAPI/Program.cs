@@ -25,7 +25,10 @@ builder.Services.AddScoped<IEspecialidadService, EspecialidadService>();
 builder.Services.AddScoped<IAtencionRepository, AtencionRepository>();
 builder.Services.AddScoped<IAtencionService, AtencionService>();
 
+builder.Services.AddScoped<IRegistroService, RegistroService>();
 builder.Services.AddScoped<ILoginService, LoginService>();
+
+builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 
 // Registra TurnosMedicosContext en la aplicaci�n para que ASP.NET Core pueda crear y utilizar el contexto de Entity Framework Core.
 builder.Services.AddDbContext<TurnosMedicosContext>();
@@ -63,5 +66,6 @@ app.MapMedicoEndpoints();
 app.MapLoginEndpoints();
 app.MapUsuarioEndpoints();
 app.MapAtencionEndpoints();
+app.MapRegistroEndpoints();
 
 app.Run();

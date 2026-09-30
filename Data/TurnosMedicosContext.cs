@@ -170,6 +170,10 @@ namespace Data
                 entity.Property(e => e.NroIngresoAtencion)
                     .IsRequired();
 
+                entity.Property(e => e.Estado)
+                    .IsRequired()
+                    .HasConversion<string>();
+
                 entity.HasOne(e => e.Paciente)
                     .WithMany()
                     .HasForeignKey(e => e.IdPaciente)

@@ -11,5 +11,6 @@ namespace DTOs
     public string DniPaciente { get; set; }
     public string NombreMedico { get; set; }
     public string NroMatricula { get; set; }
+    public string Estado { get; set; }
     }
 }

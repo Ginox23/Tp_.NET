@@ -1,34 +1,29 @@
-﻿@page "/crear-turno"
+﻿
+@page "/crear-turno"
 @rendermode InteractiveServer
 
 @using DTOs
 @using API.Clients
+@using Blazor.Server.Services
 
-<PageTitle>Crear Turno</PageTitle>
+@inject UserSessionService Session
 
-<h1>Crear Turno</h1>
+<PageTitle>Solicitar turno</PageTitle>
 
-@if (loading)
+<h1>Solicitar turno</h1>
+
+@if (!Session.EstaLogueado || !Session.EsPaciente)
 {
-    <p>Cargando pacientes y médicos...</p>
+    <div class="alert alert-danger">
+        Solo los pacientes pueden solicitar turnos.
+    </div>
+}
+else if (loading)
+{
+    <p>Cargando médicos...</p>
 }
 else
 {
-    <div class="mb-3">
-        <label class="form-label">Paciente</label>
-
-        <select class="form-select" @bind="idPaciente">
-            <option value="0">Seleccione un paciente</option>
-
-            @foreach (var paciente in pacientes)
-            {
-                <option value="@paciente.IdPaciente">
-                    @paciente.NombrePaciente @paciente.ApellidoPaciente - DNI @paciente.DniPaciente
-                </option>
-            }
-        </select>
-    </div>
-
     <div class="mb-3">
         <label class="form-label">Médico</label>
 
@@ -53,9 +48,9 @@ else
     </div>
 
     <button class="btn btn-primary"
-            @onclick="CreateAtention"
+            @onclick="SolicitarTurno"
             disabled="@creating">
-        @(creating ? "Creando..." : "Crear turno")
+        @(creating ? "Solicitando..." : "Solicitar turno")
     </button>
 }
 
@@ -74,7 +69,6 @@ else
 }
 
 @code {
-    private List<PacienteDTO> pacientes = new();
     private List<MedicoDTO> medicos = new();
 
     private int idPaciente;
@@ -89,6 +83,12 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        if (!Session.EstaLogueado || !Session.EsPaciente)
+        {
+            loading = false;
+            return;
+        }
+
         await LoadData();
     }
 
@@ -100,7 +100,17 @@ else
             errorMessage = string.Empty;
 
             var pacientesResult = await PacienteApiClient.GetAllAsync();
-            pacientes = pacientesResult.ToList();
+
+            var paciente = pacientesResult.FirstOrDefault(
+                p => p.DniPaciente == Session.Usuario!.IdentificadorEspecifico);
+
+            if (paciente == null)
+            {
+                errorMessage = "No se pudo identificar al paciente logueado.";
+                return;
+            }
+
+            idPaciente = paciente.IdPaciente;
 
             var medicosResult = await MedicoApiClient.GetAllAsync();
             medicos = medicosResult.ToList();
@@ -115,7 +125,7 @@ else
         }
     }
 
-    private async Task CreateAtention()
+    private async Task SolicitarTurno()
     {
         try
         {
@@ -124,13 +134,19 @@ else
 
             if (idPaciente <= 0)
             {
-                errorMessage = "Debe seleccionar un paciente.";
+                errorMessage = "No se pudo identificar al paciente.";
                 return;
             }
 
             if (string.IsNullOrWhiteSpace(nroMatricula))
             {
                 errorMessage = "Debe seleccionar un médico.";
+                return;
+            }
+
+            if (fechaHora <= DateTime.Now)
+            {
+                errorMessage = "La fecha y hora del turno debe ser futura.";
                 return;
             }
 
@@ -146,8 +162,11 @@ else
             var turno = await AtencionApiClient.AddAsync(dto);
 
             mensaje =
-                $"Turno creado correctamente. " +
-                $"ID: {turno.IdAtencion}";
+                $"Solicitud de turno realizada correctamente. " +
+                $"Estado: {turno.Estado}";
+
+            nroMatricula = string.Empty;
+            fechaHora = DateTime.Now.AddHours(1);
         }
         catch (Exception ex)
         {

@@ -35,6 +35,11 @@ else
                 <th>Hora</th>
                 <th>Paciente</th>
                 <th>DNI</th>
+                <th>Estado</th>
+                @if (Session.EsAdministrador)
+                {
+                    <th>Acciones</th>
+                }
 
                 @if (Session.EsAdministrador)
                 {
@@ -54,6 +59,29 @@ else
                     <td>@turno.HoraAtencion</td>
                     <td>@turno.NombrePaciente @turno.ApellidoPaciente</td>
                     <td>@turno.DniPaciente</td>
+                    <td>@turno.Estado</td>
+                    @if (Session.EsAdministrador)
+                    {
+                        <td>
+                            @if (turno.Estado == "PENDIENTE")
+                            {
+                                <button class="btn btn-success btn-sm me-2"
+                                        @onclick="() => ConfirmarTurno(turno.IdAtencion)">
+                                    Confirmar
+                                </button>
+
+                                <button class="btn btn-danger btn-sm"
+                                        @onclick="() => CancelarTurno(turno.IdAtencion)">
+                                    Cancelar
+                                </button>
+                            }
+                            else
+                            {
+                                <span>-</span>
+                            }
+                        </td>
+                    }
+
 
                     @if (Session.EsAdministrador)
                     {
@@ -120,5 +148,30 @@ else
     protected override async Task OnInitializedAsync()
     {
         await LoadTurnos();
+    }
+
+    public async Task ConfirmarTurno(int idAtencion)
+    {
+        try
+        {
+            await AtencionApiClient.ConfirmarAsync(idAtencion);
+            await LoadTurnos();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error al confirmar el turno: {ex.Message}";
+        }
+    }
+    public async Task CancelarTurno(int idAtencion)
+    {
+        try
+        {
+            await AtencionApiClient.CancelarAsync(idAtencion);
+            await LoadTurnos();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error al cancelar el turno: {ex.Message}";
+        }
     }
 }

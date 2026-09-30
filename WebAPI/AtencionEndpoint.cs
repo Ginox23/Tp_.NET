@@ -32,6 +32,56 @@ namespace WebAPI
                 return Results.Ok(dtos);
             });
 
+            app.MapPatch("/atenciones/{idAtencion}/confirmar", async (int idAtencion, IAtencionService atencionService) =>
+            {
+                try
+                {
+                    await atencionService.ConfirmarAsync(idAtencion);
+
+                    return Results.Ok(new { mensaje = "La atención fue confirmada correctamente." });
+                   
+                }
+                catch (ArgumentException ex)
+                {
+                    return Results.NotFound(new
+                    {
+                        mensaje = ex.Message
+                    });
+                }
+                catch (InvalidOperationException ex)
+                {
+                    return Results.BadRequest(new
+                    {
+                        mensaje = ex.Message
+                    });
+                }
+            }).WithName("ConfirmarAtencion")
+              .WithOpenApi();
+
+            app.MapPatch("/api/atenciones/{idAtencion}/cancelar", async (int idAtencion, IAtencionService atencionService) =>
+            {
+                try
+                {
+                    await atencionService.CancelarAsync(idAtencion);
+
+                    return Results.Ok(new { mensaje = "La atención fue cancelada correctamente." });
+                }
+                catch (ArgumentException ex)
+                {
+                    return Results.NotFound(new
+                    {
+                        mensaje = ex.Message
+                    });
+                }
+                catch (InvalidOperationException ex)
+                {
+                    return Results.BadRequest(new
+                    {
+                        mensaje = ex.Message
+                    });
+                }
+                }) .WithName("CancelarAtencion").WithOpenApi();
+
             app.MapGet("/atenciones/medico/{nroMatricula}", async (
                 string nroMatricula,
                 TurnosMedicosContext context) =>
@@ -53,7 +103,8 @@ namespace WebAPI
                     ApellidoPaciente = a.Paciente.Apellido,
                     DniPaciente = a.Paciente.DniPaciente,
                     NombreMedico = $"{a.Medico.Nombre} {a.Medico.Apellido}",
-                    NroMatricula = a.Medico.NroMatricula
+                    NroMatricula = a.Medico.NroMatricula,
+                    Estado = a.Estado.ToString()
                 });
 
                 return Results.Ok(dtos);
@@ -80,7 +131,8 @@ namespace WebAPI
                     DniPaciente = a.Paciente.DniPaciente,
 
                     NombreMedico = $"{a.Medico.Nombre} {a.Medico.Apellido}",
-                    NroMatricula = a.Medico.NroMatricula
+                    NroMatricula = a.Medico.NroMatricula,
+                    Estado = a.Estado.ToString()
                 });
 
                 return Results.Ok(dtos);

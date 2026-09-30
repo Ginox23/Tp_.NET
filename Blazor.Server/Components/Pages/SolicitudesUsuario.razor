@@ -1,0 +1,201 @@
+﻿
+@page "/solicitudes-usuarios"
+
+@using API.Clients
+@using DTOs
+@using Blazor.Server.Services
+
+@inject UserSessionService Session
+
+<h1>Solicitudes de registro</h1>
+
+@if (!Session.EstaLogueado)
+{
+    <div class="alert alert-danger">
+        NO ESTÁ LOGUEADO
+    </div>
+}
+else if (!Session.EsAdministrador)
+{
+    <div class="alert alert-danger">
+        ESTÁ LOGUEADO PERO NO ES ADMIN
+
+        <br />
+
+        Rol:
+        <strong>@Session.Usuario?.Rol</strong>
+
+        <br />
+
+        Usuario:
+        <strong>@Session.Usuario?.NombreUsuario</strong>
+    </div>
+}
+else
+{
+    <p class="text-muted">
+        Usuarios pendientes de aprobación.
+    </p>
+
+    @if (!string.IsNullOrEmpty(mensaje))
+    {
+        <div class="alert alert-success">
+            @mensaje
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(error))
+    {
+        <div class="alert alert-danger">
+            @error
+        </div>
+    }
+
+    @if (cargando)
+    {
+        <p>Cargando solicitudes...</p>
+    }
+    else if (!usuariosPendientes.Any())
+    {
+        <div class="alert alert-info">
+            No hay solicitudes pendientes.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Nombre completo</th>
+                        <th>Usuario</th>
+                        <th>Rol</th>
+                        <th>Identificación</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var usuario in usuariosPendientes)
+                    {
+                        <tr>
+                            <td>@usuario.NombreCompleto</td>
+
+                            <td>@usuario.NombreUsuario</td>
+
+                            <td>@usuario.Rol</td>
+
+                            <td>
+                                @if (usuario.Rol.Equals(
+                                                    "PACIENTE",
+                                                    StringComparison.OrdinalIgnoreCase))
+                                {
+                                    <span>DNI: @usuario.Dni</span>
+                                }
+                                else if (usuario.Rol.Equals(
+                                "MEDICO",
+                                StringComparison.OrdinalIgnoreCase))
+                                {
+                                    <span>Matrícula: @usuario.NroMatricula</span>
+                                }
+                            </td>
+
+                            <td>
+                                <button class="btn btn-success me-2"
+                                        @onclick="() => AceptarUsuario(usuario)">
+                                    Aceptar
+                                </button>
+
+                                <button class="btn btn-danger"
+                                        @onclick="() => RechazarUsuario(usuario)">
+                                    Rechazar
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}
+
+@code {
+    private List<UsuarioPendienteDTO> usuariosPendientes = new();
+
+    private bool cargando = true;
+    private string? mensaje;
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Session.EstaLogueado || !Session.EsAdministrador)
+        {
+            cargando = false;
+            return;
+        }
+
+        await CargarSolicitudes();
+    }
+
+    private async Task CargarSolicitudes()
+    {
+        try
+        {
+            cargando = true;
+            error = null;
+
+            var usuarios = await UsuarioApiClient.GetPendientesAsync();
+
+            usuariosPendientes = usuarios.ToList();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private async Task AceptarUsuario(UsuarioPendienteDTO usuario)
+    {
+        try
+        {
+            mensaje = null;
+            error = null;
+
+            await UsuarioApiClient.ActivarAsync(usuario.NombreUsuario);
+
+            mensaje =
+                $"El usuario '{usuario.NombreUsuario}' fue aceptado correctamente.";
+
+            await CargarSolicitudes();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+    }
+
+    private async Task RechazarUsuario(UsuarioPendienteDTO usuario)
+    {
+        try
+        {
+            mensaje = null;
+            error = null;
+
+            await UsuarioApiClient.RechazarAsync(usuario.IdUsuario);
+
+            mensaje =
+                $"El usuario '{usuario.NombreUsuario}' fue rechazado correctamente.";
+
+            await CargarSolicitudes();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+    }
+}
+

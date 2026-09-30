@@ -2,6 +2,13 @@
 
 namespace Domain.Model
 {
+
+    public enum EstadoAtencion
+    {
+        PENDIENTE,
+        CONFIRMADA,
+        CANCELADA
+    }
     public class Atencion
     {
         public int IdAtencion { get; private set; }
@@ -15,17 +22,20 @@ namespace Domain.Model
         // Clave foránea que referencia al IdUsuario/IdMedico
         public int IdMedico { get; private set; }
         public Medico Medico { get; private set; } = null!;
+        public EstadoAtencion Estado { get; private set; }
 
         private Atencion()
         {
         }
 
-        public Atencion(int idAtencion, DateTime fechaAtencion, string horaAtencion, int nroIngresoAtencion, int idPaciente, Paciente paciente, int idMedico, Medico medico)
+        public Atencion(int idAtencion, DateTime fechaAtencion, string horaAtencion, int nroIngresoAtencion,
+            int idPaciente, Paciente paciente, int idMedico, Medico medico, EstadoAtencion estado = EstadoAtencion.PENDIENTE)
         {
             SetIdAtencion(idAtencion);
             SetFechaAtencion(fechaAtencion);
             SetHoraAtencion(horaAtencion);
             SetNroIngreso(nroIngresoAtencion);
+            SetEstado(estado);
             SetIdPaciente(idPaciente);
             SetPaciente(paciente);
             SetIdMedico(idMedico);
@@ -86,6 +96,10 @@ namespace Domain.Model
             if (medico == null)
                 throw new ArgumentException("El medico no puede ser nulo", nameof(medico));
             Medico = medico;
+        }
+        public void SetEstado(EstadoAtencion estado)
+        {
+            Estado = estado;
         }
     }
 }
