@@ -5,9 +5,9 @@ namespace API.Clients
 {
     public class AtencionApiClient : BaseApiClient
     {
-        public static async Task<IEnumerable<TurnoDTO>> GetAllAsync()
+        public static async Task<IEnumerable<TurnoDTO>> GetAllAsync(string? token = null)
         {
-            using var client = CreateHttpClient();
+            using var client = CreateHttpClient(token);
             var response = await client.GetAsync("atenciones");
             if(!response.IsSuccessStatusCode)
             {
@@ -17,9 +17,9 @@ namespace API.Clients
             var turnos = await response.Content.ReadFromJsonAsync<IEnumerable<TurnoDTO>>();
             return turnos ?? new List<TurnoDTO>();
         }
-        public static async Task<IEnumerable<TurnoDTO>> GetByPacienteAsync(int idPaciente)
+        public static async Task<IEnumerable<TurnoDTO>> GetByPacienteAsync(int idPaciente, string? token = null)
         {
-            using var client = CreateHttpClient();
+            using var client = CreateHttpClient(token);
             var response = await client.GetAsync($"atenciones/paciente/{idPaciente}");
             if(!response.IsSuccessStatusCode)
             {
@@ -29,9 +29,9 @@ namespace API.Clients
             var turnos = await response.Content.ReadFromJsonAsync<IEnumerable<TurnoDTO>>();
             return turnos ?? new List<TurnoDTO>();
         }
-        public static async Task<IEnumerable<TurnoDTO>> GetByMedicoAsync(string nroMatricula)
+        public static async Task<IEnumerable<TurnoDTO>> GetByMedicoAsync(string nroMatricula,string? token = null)
         {
-            using var client = CreateHttpClient();
+            using var client = CreateHttpClient(token);
 
             var response = await client.GetAsync(
                 $"atenciones/medico/{nroMatricula}");
@@ -50,9 +50,9 @@ namespace API.Clients
 
             return turnos ?? new List<TurnoDTO>();
         }
-        public static async Task<TurnoDTO> AddAsync(CrearTurnoDTO dto)
+        public static async Task<TurnoDTO> AddAsync(CrearTurnoDTO dto,string? token = null)
         {
-            using var client = CreateHttpClient();
+            using var client = CreateHttpClient(token);
 
             var response = await client.PostAsJsonAsync(
                 "atenciones",
@@ -73,9 +73,9 @@ namespace API.Clients
             return turno
                 ?? throw new Exception("La API no devolvió el turno creado.");
         }
-        public static async Task ConfirmarAsync(int idAtencion)
+        public static async Task ConfirmarAsync(int idAtencion,string? token = null)
         {
-            using var client = CreateHttpClient();
+            using var client = CreateHttpClient(token);
             var response = await client.PatchAsync($"/atenciones/{idAtencion}/confirmar", null);
             if (!response.IsSuccessStatusCode)
             {
@@ -83,14 +83,14 @@ namespace API.Clients
                 throw new Exception($"Error al confirmar el turno. Status: {response.StatusCode}. Detalle: {error}");
             }
         }
-        public static async Task CancelarAsync(int idAtencion)
+        public static async Task CancelarAsync(int idAtencion,string? token = null)
         {
-            using var client = CreateHttpClient();
-            var respones = await client.PatchAsync($"/atenciones/{idAtencion}/cancelar", null);
-            if (!respones.IsSuccessStatusCode)
+            using var client = CreateHttpClient(token);
+            var response = await client.PatchAsync($"/atenciones/{idAtencion}/cancelar", null);
+            if (!response.IsSuccessStatusCode)
             {
-                var error = await respones.Content.ReadAsStringAsync();
-                throw new Exception($"Error al cancelar el turno. Status: {respones.StatusCode}. Detalle: {error}");
+                var error = await response.Content.ReadAsStringAsync();
+                throw new Exception($"Error al cancelar el turno. Status: {response.StatusCode}. Detalle: {error}");
             }
         }
     }

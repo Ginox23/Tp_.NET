@@ -187,6 +187,30 @@ namespace Data
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
             });
+            modelBuilder.Entity<DetalleAtencion>(entity =>
+            {
+                entity.HasKey(e => e.IdDetalleAtencion);
+
+                entity.Property(e => e.IdDetalleAtencion)
+                    .ValueGeneratedOnAdd();
+
+                entity.Property(e => e.Descripcion)
+                    .IsRequired()
+                    .HasMaxLength(200);
+
+                entity.Property(e => e.Cantidad)
+                    .IsRequired();
+
+                entity.Property(e => e.PrecioUnitario)
+                    .IsRequired()
+                    .HasColumnType("decimal(18,2)");
+
+                entity.HasOne(e => e.Atencion)
+                    .WithMany()
+                    .HasForeignKey(e => e.IdAtencion)
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
         }
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {

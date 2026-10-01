@@ -30,7 +30,7 @@ namespace WebAPI
                     NroMatricula = a.Medico.NroMatricula
                 });
                 return Results.Ok(dtos);
-            });
+            }).RequireAuthorization(policy => policy.RequireRole("PACIENTE"));
 
             app.MapPatch("/atenciones/{idAtencion}/confirmar", async (int idAtencion, IAtencionService atencionService) =>
             {
@@ -55,10 +55,10 @@ namespace WebAPI
                         mensaje = ex.Message
                     });
                 }
-            }).WithName("ConfirmarAtencion")
+            }).RequireAuthorization(policy => policy.RequireRole("MEDICO")).WithName("ConfirmarAtencion")
               .WithOpenApi();
 
-            app.MapPatch("/api/atenciones/{idAtencion}/cancelar", async (int idAtencion, IAtencionService atencionService) =>
+            app.MapPatch("/atenciones/{idAtencion}/cancelar", async (int idAtencion, IAtencionService atencionService) =>
             {
                 try
                 {
@@ -80,7 +80,7 @@ namespace WebAPI
                         mensaje = ex.Message
                     });
                 }
-                }) .WithName("CancelarAtencion").WithOpenApi();
+                }).RequireAuthorization(policy => policy.RequireRole("MEDICO")).WithName("CancelarAtencion").WithOpenApi();
 
             app.MapGet("/atenciones/medico/{nroMatricula}", async (
                 string nroMatricula,
@@ -108,7 +108,7 @@ namespace WebAPI
                 });
 
                 return Results.Ok(dtos);
-            });
+            }).RequireAuthorization(policy => policy.RequireRole("MEDICO"));
 
             app.MapGet("/atenciones", async (TurnosMedicosContext context) =>
             {
@@ -136,7 +136,7 @@ namespace WebAPI
                 });
 
                 return Results.Ok(dtos);
-            });
+            }).RequireAuthorization(policy => policy.RequireRole("ADMIN"));
 
             app.MapPost("/atenciones", async ( CrearTurnoDTO dto, IAtencionService service) =>
             {
@@ -154,7 +154,7 @@ namespace WebAPI
                         message = ex.Message
                     });
                 }
-            });
+            }).RequireAuthorization(policy => policy.RequireRole("PACIENTE")); ;
 
         }
     }

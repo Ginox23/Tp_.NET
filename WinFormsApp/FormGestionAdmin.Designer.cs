@@ -29,9 +29,10 @@ namespace WinFormsApp
             grpListados = new GroupBox();
             btnVerPacientes = new Button();
             btnVerMedicosUsuarios = new Button();
-            btnVerUsuarios = new Button();
             btnVerEspecialidades = new Button();
+            btnVerDetallesAtencion = new Button();
             lblTituloGrilla = new Label();
+            btnVerUsuarios = new Button();
             dgvResultados = new DataGridView();
             btnCerrar = new Button();
             btnCerrarSesionAdmin = new Button();
@@ -154,10 +155,11 @@ namespace WinFormsApp
             grpListados.Controls.Add(btnVerMedicosUsuarios);
             grpListados.Controls.Add(btnVerUsuarios);
             grpListados.Controls.Add(btnVerEspecialidades);
+            grpListados.Controls.Add(btnVerDetallesAtencion);
             grpListados.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             grpListados.Location = new Point(20, 205);
             grpListados.Name = "grpListados";
-            grpListados.Size = new Size(840, 80);
+            grpListados.Size = new Size(840, 125);
             grpListados.TabIndex = 2;
             grpListados.TabStop = false;
             grpListados.Text = "Consultas Rápidas (GET)";
@@ -218,11 +220,25 @@ namespace WinFormsApp
             btnVerEspecialidades.UseVisualStyleBackColor = false;
             btnVerEspecialidades.Click += btnVerEspecialidades_Click;
             // 
+            // btnVerDetallesAtencion
+            // 
+            btnVerDetallesAtencion.BackColor = Color.DarkOrange;
+            btnVerDetallesAtencion.FlatStyle = FlatStyle.Flat;
+            btnVerDetallesAtencion.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnVerDetallesAtencion.ForeColor = Color.White;
+            btnVerDetallesAtencion.Location = new Point(15, 72);
+            btnVerDetallesAtencion.Name = "btnVerDetallesAtencion";
+            btnVerDetallesAtencion.Size = new Size(195, 38);
+            btnVerDetallesAtencion.TabIndex = 4;
+            btnVerDetallesAtencion.Text = "🧾 Detalle de Atención";
+            btnVerDetallesAtencion.UseVisualStyleBackColor = false;
+            btnVerDetallesAtencion.Click += btnVerDetallesAtencion_Click;
+            // 
             // lblTituloGrilla
             // 
             lblTituloGrilla.AutoSize = true;
             lblTituloGrilla.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            lblTituloGrilla.Location = new Point(20, 298);
+            lblTituloGrilla.Location = new Point(20, 343);
             lblTituloGrilla.Name = "lblTituloGrilla";
             lblTituloGrilla.Size = new Size(215, 23);
             lblTituloGrilla.TabIndex = 3;
@@ -235,7 +251,7 @@ namespace WinFormsApp
             dgvResultados.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvResultados.BackgroundColor = Color.WhiteSmoke;
             dgvResultados.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvResultados.Location = new Point(20, 328);
+            dgvResultados.Location = new Point(20, 373);
             dgvResultados.MultiSelect = false;
             dgvResultados.Name = "dgvResultados";
             dgvResultados.ReadOnly = true;
@@ -246,7 +262,7 @@ namespace WinFormsApp
             // 
             // btnCerrar
             // 
-            btnCerrar.Location = new Point(540, 570);
+            btnCerrar.Location = new Point(540, 615);
             btnCerrar.Name = "btnCerrar";
             btnCerrar.Size = new Size(140, 38);
             btnCerrar.TabIndex = 5;
@@ -260,7 +276,7 @@ namespace WinFormsApp
             btnCerrarSesionAdmin.FlatStyle = FlatStyle.Flat;
             btnCerrarSesionAdmin.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnCerrarSesionAdmin.ForeColor = Color.White;
-            btnCerrarSesionAdmin.Location = new Point(690, 570);
+            btnCerrarSesionAdmin.Location = new Point(690, 615);
             btnCerrarSesionAdmin.Name = "btnCerrarSesionAdmin";
             btnCerrarSesionAdmin.Size = new Size(170, 38);
             btnCerrarSesionAdmin.TabIndex = 6;
@@ -272,7 +288,7 @@ namespace WinFormsApp
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(880, 625);
+            ClientSize = new Size(880, 670);
             Controls.Add(btnCerrarSesionAdmin);
             Controls.Add(btnCerrar);
             Controls.Add(dgvResultados);
@@ -311,6 +327,7 @@ namespace WinFormsApp
         private Button btnVerMedicosUsuarios;
         private Button btnVerUsuarios;
         private Button btnVerEspecialidades;
+        private Button btnVerDetallesAtencion;
         private Label lblTituloGrilla;
         private DataGridView dgvResultados;
         private Button btnCerrar;

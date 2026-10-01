@@ -10,9 +10,9 @@ namespace API.Clients
 {
     public class UsuarioApiClient : BaseApiClient
     {
-        public static async Task<IEnumerable<UsuarioPendienteDTO>> GetPendientesAsync()
+        public static async Task<IEnumerable<UsuarioPendienteDTO>> GetPendientesAsync(string? token = null)
         {
-            using var client = CreateHttpClient();
+            using var client = CreateHttpClient(token);
 
             var response = await client.GetAsync("usuarios/pendientes");
 
@@ -31,9 +31,9 @@ namespace API.Clients
             return usuarios ?? new List<UsuarioPendienteDTO>();
         }
 
-        public static async Task ActivarAsync(string nombreUsuario)
+        public static async Task ActivarAsync(string nombreUsuario,string? token = null)
         {
-            using var client = CreateHttpClient();
+            using var client = CreateHttpClient(token);
 
             var response = await client.PutAsync(
                 $"usuarios/{Uri.EscapeDataString(nombreUsuario)}/activar",
@@ -49,9 +49,9 @@ namespace API.Clients
             }
         }
 
-        public static async Task RechazarAsync(int idUsuario)
+        public static async Task RechazarAsync(int idUsuario,string? token = null)
         {
-            using var client = CreateHttpClient();
+            using var client = CreateHttpClient(token);
 
             var response = await client.DeleteAsync(
                 $"usuarios/{idUsuario}/rechazar");

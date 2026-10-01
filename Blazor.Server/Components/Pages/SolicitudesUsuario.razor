@@ -12,23 +12,13 @@
 @if (!Session.EstaLogueado)
 {
     <div class="alert alert-danger">
-        NO ESTÁ LOGUEADO
+        Debe iniciar sesión para acceder a esta sección.
     </div>
 }
 else if (!Session.EsAdministrador)
 {
     <div class="alert alert-danger">
-        ESTÁ LOGUEADO PERO NO ES ADMIN
-
-        <br />
-
-        Rol:
-        <strong>@Session.Usuario?.Rol</strong>
-
-        <br />
-
-        Usuario:
-        <strong>@Session.Usuario?.NombreUsuario</strong>
+        No tiene permisos para acceder a esta sección.
     </div>
 }
 else
@@ -144,7 +134,7 @@ else
             cargando = true;
             error = null;
 
-            var usuarios = await UsuarioApiClient.GetPendientesAsync();
+            var usuarios = await UsuarioApiClient.GetPendientesAsync(Session.Usuario?.Token);
 
             usuariosPendientes = usuarios.ToList();
         }
@@ -165,7 +155,7 @@ else
             mensaje = null;
             error = null;
 
-            await UsuarioApiClient.ActivarAsync(usuario.NombreUsuario);
+            await UsuarioApiClient.ActivarAsync(usuario.NombreUsuario,Session.Usuario?.Token);
 
             mensaje =
                 $"El usuario '{usuario.NombreUsuario}' fue aceptado correctamente.";
@@ -185,7 +175,7 @@ else
             mensaje = null;
             error = null;
 
-            await UsuarioApiClient.RechazarAsync(usuario.IdUsuario);
+            await UsuarioApiClient.RechazarAsync(usuario.IdUsuario,Session.Usuario?.Token);
 
             mensaje =
                 $"El usuario '{usuario.NombreUsuario}' fue rechazado correctamente.";

@@ -159,7 +159,7 @@ else
                 FechaHora = fechaHora
             };
 
-            var turno = await AtencionApiClient.AddAsync(dto);
+            var turno = await AtencionApiClient.AddAsync(dto,Session.Usuario?.Token);
 
             mensaje =
                 $"Solicitud de turno realizada correctamente. " +

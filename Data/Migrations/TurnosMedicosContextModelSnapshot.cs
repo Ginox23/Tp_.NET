@@ -60,6 +60,35 @@ namespace Data.Migrations
                     b.ToTable("Atenciones");
                 });
 
+            modelBuilder.Entity("Domain.Model.DetalleAtencion", b =>
+                {
+                    b.Property<int>("IdDetalleAtencion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdDetalleAtencion"));
+
+                    b.Property<int>("Cantidad")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("IdAtencion")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("PrecioUnitario")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("IdDetalleAtencion");
+
+                    b.HasIndex("IdAtencion");
+
+                    b.ToTable("DetalleAtencion");
+                });
+
             modelBuilder.Entity("Domain.Model.Especialidad", b =>
                 {
                     b.Property<int>("IdEspecialidad")
@@ -224,6 +253,17 @@ namespace Data.Migrations
                     b.Navigation("Medico");
 
                     b.Navigation("Paciente");
+                });
+
+            modelBuilder.Entity("Domain.Model.DetalleAtencion", b =>
+                {
+                    b.HasOne("Domain.Model.Atencion", "Atencion")
+                        .WithMany()
+                        .HasForeignKey("IdAtencion")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Atencion");
                 });
 
             modelBuilder.Entity("Domain.Model.Medico", b =>

@@ -44,7 +44,7 @@ namespace WebAPI
                 var usuarios = await usuarioService.GetPendientesAsync();
 
                 return Results.Ok(usuarios);
-            }) .WithName("GetUsuariosPendientes") .WithOpenApi();
+            }).RequireAuthorization(policy => policy.RequireRole("ADMIN")) .WithName("GetUsuariosPendientes") .WithOpenApi();
 
             app.MapDelete("/usuarios/{idUsuario}/rechazar",async (int idUsuario, IUsuarioService usuarioService) =>
             {
@@ -62,7 +62,7 @@ namespace WebAPI
                 {
                     return Results.BadRequest(new{error = ex.Message});
                 }
-            }) .WithName("RechazarUsuarioPendiente").WithOpenApi();
+            }).RequireAuthorization(policy => policy.RequireRole("ADMIN")).WithName("RechazarUsuarioPendiente").WithOpenApi();
 
             // PUT /usuarios/{nombreUsuario}/baja-logica
             app.MapPut("/usuarios/{nombreUsuario}/baja-logica", async (string nombreUsuario, TurnosMedicosContext context) =>
@@ -100,7 +100,7 @@ namespace WebAPI
                 await context.SaveChangesAsync();
 
                 return Results.Ok(new { mensaje = $"El usuario '{usuario.NombreUsuario}' fue reactivado correctamente.", activo = true });
-            })
+            }).RequireAuthorization(policy => policy.RequireRole("ADMIN"))
             .WithName("ActivarUsuario")
             .WithOpenApi();
         }

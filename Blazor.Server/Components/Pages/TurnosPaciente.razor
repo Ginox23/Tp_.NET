@@ -81,7 +81,7 @@ else
             var idPaciente = Session.Usuario!.IdUsuario;
 
             var resultado = await AtencionApiClient
-                .GetByPacienteAsync(idPaciente);
+                .GetByPacienteAsync(idPaciente, Session.Usuario?.Token);
 
             turnos = resultado.ToList();
         }

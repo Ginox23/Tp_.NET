@@ -36,7 +36,7 @@ else
                 <th>Paciente</th>
                 <th>DNI</th>
                 <th>Estado</th>
-                @if (Session.EsAdministrador)
+                @if (Session.EsMedico)
                 {
                     <th>Acciones</th>
                 }
@@ -60,7 +60,7 @@ else
                     <td>@turno.NombrePaciente @turno.ApellidoPaciente</td>
                     <td>@turno.DniPaciente</td>
                     <td>@turno.Estado</td>
-                    @if (Session.EsAdministrador)
+                    @if (Session.EsMedico)
                     {
                         <td>
                             @if (turno.Estado == "PENDIENTE")
@@ -111,7 +111,8 @@ else
 
             if (Session.EsAdministrador)
             {
-                var resultado = await AtencionApiClient.GetAllAsync();
+                var resultado = await AtencionApiClient.GetAllAsync(
+                    Session.Usuario?.Token);
 
                 turnos = resultado.ToList();
             }
@@ -126,7 +127,7 @@ else
                 }
 
                 var resultado = await AtencionApiClient
-                    .GetByMedicoAsync(nroMatricula);
+                    .GetByMedicoAsync(nroMatricula,Session.Usuario?.Token);
 
                 turnos = resultado.ToList();
             }
@@ -154,7 +155,7 @@ else
     {
         try
         {
-            await AtencionApiClient.ConfirmarAsync(idAtencion);
+            await AtencionApiClient.ConfirmarAsync(idAtencion,Session.Usuario?.Token);
             await LoadTurnos();
         }
         catch (Exception ex)
@@ -166,7 +167,7 @@ else
     {
         try
         {
-            await AtencionApiClient.CancelarAsync(idAtencion);
+            await AtencionApiClient.CancelarAsync(idAtencion, Session.Usuario?.Token);
             await LoadTurnos();
         }
         catch (Exception ex)

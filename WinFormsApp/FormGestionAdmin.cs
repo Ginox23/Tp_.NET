@@ -159,7 +159,11 @@ namespace WinFormsApp
         {
             await CargarEspecialidadesAsync();
         }
-
+        private void btnVerDetallesAtencion_Click(object? sender,EventArgs e)
+        {
+            using var form = new FormDetalleAtencion();
+            form.ShowDialog(this);
+        }
         private async Task CargarUsuariosPorRolAsync(string rol)
         {
             string rolDisplay = rol.ToUpperInvariant();
