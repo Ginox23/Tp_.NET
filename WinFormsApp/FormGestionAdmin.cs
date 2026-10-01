@@ -178,7 +178,7 @@ namespace WinFormsApp
                 Nombre = u.NombreCompleto,
                 Telefono = u.Telefono ?? "N/A",
                 Identificador = u.IdentificadorEspecifico ?? "N/A",
-                Estado = u.Activo ? "Activo" : "Baja Lógica"
+                Estado = u.Activo ? "Activo" : "Inactivo"
             }).ToList();
 
             dgvResultados.DataSource = null;
@@ -199,7 +199,7 @@ namespace WinFormsApp
                 Nombre = u.NombreCompleto,
                 Telefono = u.Telefono ?? "N/A",
                 Identificador = u.IdentificadorEspecifico ?? "N/A",
-                Estado = u.Activo ? "Activo" : "Baja Lógica"
+                Estado = u.Activo ? "Activo" : "Inactivo"
             }).ToList();
 
             dgvResultados.DataSource = null;

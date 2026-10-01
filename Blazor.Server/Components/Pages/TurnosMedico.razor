@@ -1,3 +1,4 @@
+
 @page "/turnos-medico"
 
 @using DTOs
@@ -10,91 +11,176 @@
     @(Session.EsAdministrador ? "Todos los turnos" : "Mis turnos")
 </PageTitle>
 
-<h1>
-    @(Session.EsAdministrador ? "Todos los turnos" : "Mis turnos asignados")
-</h1>
 
-@if (loading)
-{
-    <p>Cargando turnos...</p>
-}
-else if (!string.IsNullOrEmpty(errorMessage))
-{
-    <p class="text-danger">@errorMessage</p>
-}
-else if (turnos.Count == 0)
-{
-    <p>No hay turnos para mostrar.</p>
-}
-else
-{
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Fecha</th>
-                <th>Hora</th>
-                <th>Paciente</th>
-                <th>DNI</th>
-                <th>Estado</th>
-                @if (Session.EsMedico)
-                {
-                    <th>Acciones</th>
-                }
+<div class="turnos-page">
 
-                @if (Session.EsAdministrador)
-                {
-                    <th>Médico</th>
-                    <th>Matrícula</th>
-                }
+    <div class="turnos-header">
 
-                <th>Nro. Ingreso</th>
-            </tr>
-        </thead>
+        <div>
+            <h1>
+                @(Session.EsAdministrador ? "Todos los turnos" : "Mis turnos asignados")
+            </h1>
 
-        <tbody>
-            @foreach (var turno in turnos)
-            {
-                <tr>
-                    <td>@turno.FechaAtencion.ToString("dd/MM/yyyy")</td>
-                    <td>@turno.HoraAtencion</td>
-                    <td>@turno.NombrePaciente @turno.ApellidoPaciente</td>
-                    <td>@turno.DniPaciente</td>
-                    <td>@turno.Estado</td>
-                    @if (Session.EsMedico)
-                    {
-                        <td>
-                            @if (turno.Estado == "PENDIENTE")
+            <p>
+                @(Session.EsAdministrador
+                                ? "Consulta de todos los turnos registrados en el sistema."
+                                : "Consulta y gestión de tus turnos asignados.")
+            </p>
+        </div>
+
+    </div>
+
+
+    @if (loading)
+    {
+        <div class="turnos-message">
+            <div class="turnos-loading">
+                <span class="loading-dot"></span>
+                Cargando turnos...
+            </div>
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="turnos-message turnos-error">
+            @errorMessage
+        </div>
+    }
+    else if (turnos.Count == 0)
+    {
+        <div class="turnos-message turnos-empty">
+            No hay turnos para mostrar.
+        </div>
+    }
+    else
+    {
+        <div class="turnos-card">
+
+            <div class="turnos-table-container">
+
+                <table class="table turnos-table">
+
+                    <thead>
+                        <tr>
+
+                            <th>Fecha</th>
+                            <th>Hora</th>
+                            <th>Paciente</th>
+                            <th>DNI</th>
+                            <th>Estado</th>
+
+                            @if (Session.EsMedico)
                             {
-                                <button class="btn btn-success btn-sm me-2"
-                                        @onclick="() => ConfirmarTurno(turno.IdAtencion)">
-                                    Confirmar
-                                </button>
-
-                                <button class="btn btn-danger btn-sm"
-                                        @onclick="() => CancelarTurno(turno.IdAtencion)">
-                                    Cancelar
-                                </button>
+                                <th>Acciones</th>
                             }
-                            else
+
+                            @if (Session.EsAdministrador)
                             {
-                                <span>-</span>
+                                <th>Médico</th>
+                                <th>Matrícula</th>
                             }
-                        </td>
-                    }
+
+                            <th>Nro. Ingreso</th>
+
+                        </tr>
+                    </thead>
 
 
-                    @if (Session.EsAdministrador)
-                    {
-                        <td>@turno.NombreMedico</td>
-                        <td>@turno.NroMatricula</td>
-                    }
+                    <tbody>
 
-                    <td>@turno.NroIngresoAtencion</td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
+                        @foreach (var turno in turnos)
+                        {
+                            <tr>
+
+                                <td>
+                                    @turno.FechaAtencion.ToString("dd/MM/yyyy")
+                                </td>
+
+                                <td>
+                                    @turno.HoraAtencion
+                                </td>
+
+                                <td>
+                                    @turno.NombrePaciente
+                                    @turno.ApellidoPaciente
+                                </td>
+
+                                <td>
+                                    @turno.DniPaciente
+                                </td>
+
+                                <td>
+                                    <span class="turno-estado
+                                            @(turno.Estado == "CONFIRMADA"
+                                                           ? "estado-confirmada"
+                                                           : turno.Estado == "CANCELADA"
+                                                           ? "estado-cancelada"
+                                                           : "estado-pendiente")">
+
+                                @turno.Estado 
+                                    </span>
+                                </td>
+
+
+                        @if (Session.EsMedico)
+                                {
+                                    <td>
+
+                                        @if (turno.Estado == "PENDIENTE")
+                                        {
+                                            <div class="turno-actions">
+
+                                                <button class="btn btn-success btn-sm"
+                                                        @onclick="() => ConfirmarTurno(turno.IdAtencion)">
+                                                    Confirmar
+                                                </button>
+
+                                                <button class="btn btn-danger btn-sm"
+                                                        @onclick="() => CancelarTurno(turno.IdAtencion)">
+                                                    Cancelar
+                                                </button>
+
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="no-action">-</span>
+                                        }
+
+                                    </td>
+                                }
+
+
+                                @if (Session.EsAdministrador)
+                                {
+                                    <td>
+                                        @turno.NombreMedico
+                                    </td>
+
+                                    <td>
+                                        @turno.NroMatricula
+                                    </td>
+                                }
+
+
+                                <td>
+                                    @turno.NroIngresoAtencion
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    }
+
+</div>
+
 
 @code {
     private List<TurnoDTO> turnos = new();
@@ -114,7 +200,10 @@ else
                 var resultado = await AtencionApiClient.GetAllAsync(
                     Session.Usuario?.Token);
 
-                turnos = resultado.ToList();
+                turnos = resultado
+                            .OrderBy(t => t.FechaAtencion)
+                            .ThenBy(t => t.HoraAtencion)
+                            .ToList();
             }
             else if (Session.EsMedico)
             {
@@ -127,9 +216,12 @@ else
                 }
 
                 var resultado = await AtencionApiClient
-                    .GetByMedicoAsync(nroMatricula,Session.Usuario?.Token);
+                    .GetByMedicoAsync(nroMatricula, Session.Usuario?.Token);
 
-                turnos = resultado.ToList();
+                turnos = resultado
+                            .OrderBy(t => t.FechaAtencion)
+                            .ThenBy(t => t.HoraAtencion)
+                            .ToList();
             }
             else
             {
@@ -155,24 +247,34 @@ else
     {
         try
         {
-            await AtencionApiClient.ConfirmarAsync(idAtencion,Session.Usuario?.Token);
+            await AtencionApiClient.ConfirmarAsync(
+                idAtencion,
+                Session.Usuario?.Token);
+
             await LoadTurnos();
         }
         catch (Exception ex)
         {
-            errorMessage = $"Error al confirmar el turno: {ex.Message}";
+            errorMessage =
+                $"Error al confirmar el turno: {ex.Message}";
         }
     }
+
     public async Task CancelarTurno(int idAtencion)
     {
         try
         {
-            await AtencionApiClient.CancelarAsync(idAtencion, Session.Usuario?.Token);
+            await AtencionApiClient.CancelarAsync(
+                idAtencion,
+                Session.Usuario?.Token);
+
             await LoadTurnos();
         }
         catch (Exception ex)
         {
-            errorMessage = $"Error al cancelar el turno: {ex.Message}";
+            errorMessage =
+                $"Error al cancelar el turno: {ex.Message}";
         }
     }
 }
+

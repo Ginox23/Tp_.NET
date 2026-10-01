@@ -83,9 +83,9 @@ namespace WinFormsApp
             btnActivar.FlatStyle = FlatStyle.Flat;
             btnActivar.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnActivar.ForeColor = Color.White;
-            btnActivar.Location = new Point(660, 68);
+            btnActivar.Location = new Point(490, 100);
             btnActivar.Name = "btnActivar";
-            btnActivar.Size = new Size(160, 35);
+            btnActivar.Size = new Size(120, 35);
             btnActivar.TabIndex = 5;
             btnActivar.Text = "Reactivar";
             btnActivar.UseVisualStyleBackColor = false;
@@ -98,11 +98,11 @@ namespace WinFormsApp
             btnBajaLogica.FlatStyle = FlatStyle.Flat;
             btnBajaLogica.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnBajaLogica.ForeColor = Color.White;
-            btnBajaLogica.Location = new Point(490, 68);
+            btnBajaLogica.Location = new Point(490, 100);
             btnBajaLogica.Name = "btnBajaLogica";
-            btnBajaLogica.Size = new Size(160, 35);
+            btnBajaLogica.Size = new Size(120, 35);
             btnBajaLogica.TabIndex = 4;
-            btnBajaLogica.Text = "Dar de Baja Lógica";
+            btnBajaLogica.Text = "Desactivar";
             btnBajaLogica.UseVisualStyleBackColor = false;
             btnBajaLogica.Visible = false;
             btnBajaLogica.Click += btnBajaLogica_Click;

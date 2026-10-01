@@ -1,52 +1,107 @@
-﻿@page "/turnos-paciente";
+﻿@page "/turnos-paciente"
 
-@using DTOs;
-@using API.Clients;
-@using Blazor.Server.Services;
-@inject UserSessionService Session;
+@using DTOs
+@using API.Clients
+@using Blazor.Server.Services
+
+@inject UserSessionService Session
 
 <PageTitle>Mis turnos</PageTitle>
-<h1>Mis turnos</h1>
 
-@if (loading)
-{
-    <p>Cargando turnos...</p>
-}
-else if (!string.IsNullOrEmpty(errorMessage))
-{
-    <p class="text-danger">@errorMessage</p>
-}
-else if (turnos.Count == 0)
-{
-    <p>No tiene turnos asignados.</p>
-}
-else
-{
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Fecha</th>
-                <th>Hora</th>
-                <th>Médico</th>
-                <th>Matrícula</th>
-                <th>Nro. Ingreso</th>
-            </tr>
-        </thead>
+<div class="turnos-paciente-page">
 
-        <tbody>
-            @foreach (var turno in turnos)
-            {
-                <tr>
-                    <td>@turno.FechaAtencion.ToString("dd/MM/yyyy")</td>
-                    <td>@turno.HoraAtencion</td>
-                    <td>@turno.NombreMedico</td>
-                    <td>@turno.NroMatricula</td>
-                    <td>@turno.NroIngresoAtencion</td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
+    <div class="turnos-paciente-header">
+
+        <div>
+            <h1>Mis turnos</h1>
+
+            <p>
+                Consulta de tus turnos médicos asignados.
+            </p>
+        </div>
+
+    </div>
+
+    @if (loading)
+    {
+        <div class="turnos-paciente-message">
+
+            <div class="turnos-paciente-loading">
+                <span class="loading-dot"></span>
+                Cargando turnos...
+            </div>
+
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="turnos-paciente-message turnos-paciente-error">
+            @errorMessage
+        </div>
+    }
+    else if (turnos.Count == 0)
+    {
+        <div class="turnos-paciente-message turnos-paciente-empty">
+            No tiene turnos asignados.
+        </div>
+    }
+    else
+    {
+        <div class="turnos-paciente-card">
+
+            <div class="turnos-paciente-table-container">
+
+                <table class="table turnos-paciente-table">
+
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Hora</th>
+                            <th>Médico</th>
+                            <th>Matrícula</th>
+                            <th>Nro. Ingreso</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var turno in turnos)
+                        {
+                            <tr>
+
+                                <td>
+                                    @turno.FechaAtencion.ToString("dd/MM/yyyy")
+                                </td>
+
+                                <td>
+                                    @turno.HoraAtencion
+                                </td>
+
+                                <td>
+                                    @turno.NombreMedico
+                                </td>
+
+                                <td>
+                                    @turno.NroMatricula
+                                </td>
+
+                                <td>
+                                    @turno.NroIngresoAtencion
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    }
+
+</div>
 
 @code {
     private List<TurnoDTO> turnos = new();
@@ -83,7 +138,10 @@ else
             var resultado = await AtencionApiClient
                 .GetByPacienteAsync(idPaciente, Session.Usuario?.Token);
 
-            turnos = resultado.ToList();
+            turnos = resultado
+                .OrderBy(t => t.FechaAtencion)
+                .ThenBy(t => t.HoraAtencion)
+                .ToList();
         }
         catch (Exception ex)
         {

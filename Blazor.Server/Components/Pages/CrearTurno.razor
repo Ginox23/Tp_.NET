@@ -1,5 +1,4 @@
-﻿
-@page "/crear-turno"
+﻿@page "/crear-turno"
 @rendermode InteractiveServer
 
 @using DTOs
@@ -10,63 +9,104 @@
 
 <PageTitle>Solicitar turno</PageTitle>
 
-<h1>Solicitar turno</h1>
+<div class="crear-turno-page">
 
-@if (!Session.EstaLogueado || !Session.EsPaciente)
-{
-    <div class="alert alert-danger">
-        Solo los pacientes pueden solicitar turnos.
-    </div>
-}
-else if (loading)
-{
-    <p>Cargando médicos...</p>
-}
-else
-{
-    <div class="mb-3">
-        <label class="form-label">Médico</label>
+    <div class="crear-turno-header">
+        <h1>Solicitar turno</h1>
 
-        <select class="form-select" @bind="nroMatricula">
-            <option value="">Seleccione un médico</option>
-
-            @foreach (var medico in medicos)
-            {
-                <option value="@medico.NroMatricula">
-                    @medico.NombreMedico @medico.ApellidoMedico - @medico.NroMatricula
-                </option>
-            }
-        </select>
+        <p>
+            Seleccioná un médico y elegí la fecha y hora para solicitar tu turno.
+        </p>
     </div>
 
-    <div class="mb-3">
-        <label class="form-label">Fecha y hora</label>
 
-        <input class="form-control"
-               type="datetime-local"
-               @bind="fechaHora" />
-    </div>
+    @if (!Session.EstaLogueado || !Session.EsPaciente)
+    {
+        <div class="alert alert-danger crear-turno-alert">
+            Solo los pacientes pueden solicitar turnos.
+        </div>
+    }
+    else if (loading)
+    {
+        <div class="crear-turno-message">
+            Cargando médicos...
+        </div>
+    }
+    else
+    {
+        <div class="crear-turno-card">
 
-    <button class="btn btn-primary"
-            @onclick="SolicitarTurno"
-            disabled="@creating">
-        @(creating ? "Solicitando..." : "Solicitar turno")
-    </button>
-}
+            <div class="crear-turno-field">
 
-@if (!string.IsNullOrEmpty(mensaje))
-{
-    <div class="alert alert-success mt-3">
-        @mensaje
-    </div>
-}
+                <label class="form-label">
+                    Médico
+                </label>
 
-@if (!string.IsNullOrEmpty(errorMessage))
-{
-    <div class="alert alert-danger mt-3">
-        @errorMessage
-    </div>
-}
+                <select class="form-select"
+                        @bind="nroMatricula">
+
+                    <option value="">
+                        Seleccione un médico
+                    </option>
+
+                    @foreach (var medico in medicos)
+                    {
+                        <option value="@medico.NroMatricula">
+                            @medico.NombreMedico @medico.ApellidoMedico - @medico.NroMatricula
+                        </option>
+                    }
+
+                </select>
+
+            </div>
+
+
+            <div class="crear-turno-field">
+
+                <label class="form-label">
+                    Fecha y hora
+                </label>
+
+                <input class="form-control"
+                       type="datetime-local"
+                       @bind="fechaHora" />
+
+            </div>
+
+
+            <div class="crear-turno-actions">
+
+                <button class="btn crear-turno-button"
+                        @onclick="SolicitarTurno"
+                        disabled="@creating">
+
+                    @(creating ? "Solicitando..." : "Solicitar turno")
+
+                </button>
+
+            </div>
+
+        </div>
+    }
+
+
+    @if (!string.IsNullOrEmpty(mensaje))
+    {
+        <div class="alert alert-success crear-turno-alert">
+            @mensaje
+        </div>
+    }
+
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger crear-turno-alert">
+            @errorMessage
+        </div>
+    }
+
+</div>
+
 
 @code {
     private List<MedicoDTO> medicos = new();
@@ -159,7 +199,9 @@ else
                 FechaHora = fechaHora
             };
 
-            var turno = await AtencionApiClient.AddAsync(dto,Session.Usuario?.Token);
+            var turno = await AtencionApiClient.AddAsync(
+                dto,
+                Session.Usuario?.Token);
 
             mensaje =
                 $"Solicitud de turno realizada correctamente. " +

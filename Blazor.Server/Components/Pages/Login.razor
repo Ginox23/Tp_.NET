@@ -1,4 +1,5 @@
-﻿@page "/login"
+﻿
+@page "/login"
 @page "/"
 
 @using DTOs
@@ -9,65 +10,88 @@
 
 <PageTitle>Iniciar sesión</PageTitle>
 
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-5">
+<div class="login-page">
 
-            <div class="card shadow">
-                <div class="card-body">
+    <div class="login-card">
 
-                    <h2 class="text-center mb-4">
-                        Iniciar sesión
-                    </h2>
+        <div class="login-header">
 
-                    <div class="mb-3">
-                        <label class="form-label">
-                            Usuario
-                        </label>
-
-                        <input class="form-control"
-                               @bind="nombreUsuario"
-                               placeholder="Ingrese su usuario" />
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">
-                            Contraseña
-                        </label>
-
-                        <input class="form-control"
-                               type="password"
-                               @bind="contrasena"
-                               placeholder="Ingrese su contraseña" />
-                    </div>
-
-                    <button class="btn btn-primary w-100"
-                            @onclick="LoginUser"
-                            disabled="@loading">
-                        @(loading ? "Ingresando..." : "Ingresar")
-                    </button>
-
-                    @if (!string.IsNullOrEmpty(errorMessage))
-                    {
-                        <div class="alert alert-danger mt-3">
-                            @errorMessage
-                        </div>
-                    }
-
-                    @if (usuario != null)
-                    {
-                        <div class="alert alert-success mt-3">
-                            Bienvenido, @usuario.NombreCompleto
-                            <br />
-                            Rol: @usuario.Rol
-                        </div>
-                    }
-
-                </div>
+            <div class="login-icon">
+                🏥
             </div>
 
+            <h1>Turnos Médicos</h1>
+
+            <p>
+                Iniciá sesión para continuar
+            </p>
+
         </div>
+
+
+        <div class="login-form">
+
+            <div class="login-field">
+
+                <label>
+                    Usuario
+                </label>
+
+                <input class="form-control"
+                       @bind="nombreUsuario"
+                       placeholder="Ingrese su usuario" />
+
+            </div>
+
+
+            <div class="login-field">
+
+                <label>
+                    Contraseña
+                </label>
+
+                <input class="form-control"
+                       type="password"
+                       @bind="contrasena"
+                       placeholder="Ingrese su contraseña" />
+
+            </div>
+
+
+            <button class="btn login-button"
+                    @onclick="LoginUser"
+                    disabled="@loading">
+
+                @(loading ? "Ingresando..." : "Ingresar")
+
+            </button>
+
+
+            @if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <div class="alert alert-danger login-alert">
+                    @errorMessage
+                </div>
+            }
+
+
+            @if (usuario != null)
+            {
+                <div class="alert alert-success login-alert">
+
+                    Bienvenido, @usuario.NombreCompleto
+
+                    <br />
+
+                    Rol: @usuario.Rol
+
+                </div>
+            }
+
+        </div>
+
     </div>
+
 </div>
 
 @code {
@@ -106,6 +130,7 @@
             };
 
             usuario = await LoginApiClient.LoginAsync(dto);
+
             if (usuario == null)
             {
                 errorMessage = "Usuario o contraseña incorrectos.";
@@ -126,3 +151,4 @@
         }
     }
 }
+

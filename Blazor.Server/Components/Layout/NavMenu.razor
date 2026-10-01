@@ -1,83 +1,113 @@
-﻿@using Blazor.Server.Services
+﻿
+@using Blazor.Server.Services
 @inject UserSessionService Session
 @inject NavigationManager Navigation
 
-<div class="top-row ps-3 navbar navbar-dark">
+<div class="top-row ps-3 navbar navbar-dark nav-header">
+
     <div class="container-fluid">
-        <a class="navbar-brand" href="">Turnos Médicos</a>
+
+        <a class="navbar-brand" href="inicio">
+            <span class="brand-icon">🏥</span>
+            <span>Turnos Médicos</span>
+        </a>
+
     </div>
+
 </div>
 
-<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+<input type="checkbox"
+       title="Navigation menu"
+       class="navbar-toggler" />
 
-<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
+<div class="nav-scrollable"
+     onclick="document.querySelector('.navbar-toggler').click()">
+
     <nav class="flex-column">
 
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="inicio">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span>
+                <span class="bi bi-house-door-fill-nav-menu"
+                      aria-hidden="true"></span>
                 Inicio
             </NavLink>
         </div>
 
+
         @if (Session.EsAdministrador)
         {
-
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="turnos-medico">
-                    <span class="bi bi-calendar-check-fill-nav-menu" aria-hidden="true"></span>
+                    <span class="bi bi-calendar-check-fill-nav-menu"
+                          aria-hidden="true"></span>
                     Ver todos los turnos
                 </NavLink>
             </div>
+
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="solicitudes-usuarios">
-                    <span class="bi bi-person-check-fill-nav-menu" aria-hidden="true"></span>
+                    <span class="bi bi-person-check-fill-nav-menu"
+                          aria-hidden="true"></span>
                     Solicitudes de registro
                 </NavLink>
             </div>
         }
 
+
         @if (Session.EsMedico)
         {
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="turnos-medico">
-                    <span class="bi bi-calendar-check-fill-nav-menu" aria-hidden="true"></span>
+                    <span class="bi bi-calendar-check-fill-nav-menu"
+                          aria-hidden="true"></span>
                     Mis turnos
                 </NavLink>
             </div>
         }
+
+
         @if (Session.EsPaciente)
         {
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="crear-turno">
-                    <span class="bi bi-calendar-plus-fill-nav-menu" aria-hidden="true"></span>
+                    <span class="bi bi-calendar-plus-fill-nav-menu"
+                          aria-hidden="true"></span>
                     Solicitar turno
                 </NavLink>
             </div>
 
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="turnos-paciente">
-                    <span class="bi bi-calendar-check-fill-nav-menu" aria-hidden="true"></span>
+                    <span class="bi bi-calendar-check-fill-nav-menu"
+                          aria-hidden="true"></span>
                     Mis turnos
                 </NavLink>
             </div>
         }
 
+
         @if (Session.EstaLogueado)
         {
             <div class="nav-item px-3">
-                <button class="nav-link btn btn-link"
+                <button class="nav-link btn btn-link logout-button"
                         @onclick="Logout">
-                    <span class="bi bi-box-arrow-right" aria-hidden="true"></span>
+
+                    <span class="bi bi-box-arrow-right"
+                          aria-hidden="true"></span>
+
                     Cerrar sesión
+
                 </button>
             </div>
         }
 
     </nav>
+
 </div>
 
+
 @code {
+
     protected override void OnInitialized()
     {
         Session.OnChange += StateHasChanged;
@@ -94,3 +124,4 @@
         Session.OnChange -= StateHasChanged;
     }
 }
+
