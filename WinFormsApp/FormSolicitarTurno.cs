@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
@@ -27,11 +27,13 @@ namespace WinFormsApp
         private void CargarHorariosDisponibles()
         {
             List<string> horarios = new List<string>();
-            // Genera horas de 08:00 a 17:00 cada 30 minutos
-            for (int hora = 8; hora <= 17; hora++)
+            // Genera horas de 08:00 a 19:45 cada 15 minutos (para finalizar a las 20:00)
+            for (int hora = 8; hora <= 19; hora++)
             {
                 horarios.Add($"{hora:D2}:00");
-                if (hora < 17) horarios.Add($"{hora:D2}:30");
+                horarios.Add($"{hora:D2}:15");
+                horarios.Add($"{hora:D2}:30");
+                horarios.Add($"{hora:D2}:45");
             }
             cmbHora.DataSource = horarios;
             cmbHora.SelectedIndex = -1; // Dejar vacia la selección inicial

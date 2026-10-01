@@ -1,4 +1,3 @@
-﻿
 @using Blazor.Server.Services
 @inject UserSessionService Session
 @inject NavigationManager Navigation
@@ -7,7 +6,7 @@
 
     <div class="container-fluid">
 
-        <a class="navbar-brand" href="inicio">
+        <a class="navbar-brand" href="@(Session.EstaLogueado ? "inicio" : "")">
             <span class="brand-icon">🏥</span>
             <span>Turnos Médicos</span>
         </a>
@@ -26,16 +25,39 @@
     <nav class="flex-column">
 
         <div class="nav-item px-3">
-            <NavLink class="nav-link" href="inicio">
+            <NavLink class="nav-link" href="@(Session.EstaLogueado ? "inicio" : "")" Match="NavLinkMatch.All">
                 <span class="bi bi-house-door-fill-nav-menu"
                       aria-hidden="true"></span>
                 Inicio
             </NavLink>
         </div>
 
-
         @if (Session.EsAdministrador)
         {
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="gestion-admin">
+                    <span class="bi bi-gear-fill-nav-menu"
+                          aria-hidden="true"></span>
+                    Gestión Admin
+                </NavLink>
+            </div>
+
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="cargar-medico">
+                    <span class="bi bi-person-plus-fill-nav-menu"
+                          aria-hidden="true"></span>
+                    Cargar Médico
+                </NavLink>
+            </div>
+
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="cargar-especialidad">
+                    <span class="bi bi-plus-square-fill-nav-menu"
+                          aria-hidden="true"></span>
+                    Cargar Especialidad
+                </NavLink>
+            </div>
+
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="turnos-medico">
                     <span class="bi bi-calendar-check-fill-nav-menu"
@@ -53,7 +75,6 @@
             </div>
         }
 
-
         @if (Session.EsMedico)
         {
             <div class="nav-item px-3">
@@ -64,7 +85,6 @@
                 </NavLink>
             </div>
         }
-
 
         @if (Session.EsPaciente)
         {
@@ -85,7 +105,6 @@
             </div>
         }
 
-
         @if (Session.EstaLogueado)
         {
             <div class="nav-item px-3">
@@ -105,7 +124,6 @@
 
 </div>
 
-
 @code {
 
     protected override void OnInitialized()
@@ -124,4 +142,3 @@
         Session.OnChange -= StateHasChanged;
     }
 }
-

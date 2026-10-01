@@ -1,0 +1,161 @@
+@page "/registro-paciente"
+
+@using DTOs
+@using API.Clients
+@using System.Text.RegularExpressions
+
+@inject NavigationManager Navigation
+
+<PageTitle>Registro de Paciente</PageTitle>
+
+<div class="registro-page">
+    <div class="registro-card">
+        <div class="registro-header">
+            <div class="registro-icon">📋</div>
+            <h1>Registro de Nuevo Paciente</h1>
+            <p>Completá tus datos para crear tu cuenta en el sistema de Turnos Médicos</p>
+        </div>
+
+        @if (!string.IsNullOrEmpty(mensajeExito))
+        {
+            <div class="alert alert-success mt-3 mb-3">
+                @mensajeExito
+                <div class="mt-2">
+                    <a href="/login" class="btn btn-sm btn-success">Ir al Inicio de Sesión</a>
+                </div>
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(mensajeError))
+        {
+            <div class="alert alert-danger mt-3 mb-3">
+                @mensajeError
+            </div>
+        }
+
+        <div class="registro-form row g-3 mt-2">
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Nombre *</label>
+                <input class="form-control" @bind="nombre" placeholder="Juan" />
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Apellido *</label>
+                <input class="form-control" @bind="apellido" placeholder="Pérez" />
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-bold">DNI (será tu usuario) *</label>
+                <input class="form-control" @bind="dni" placeholder="12345678" maxlength="8" />
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Teléfono *</label>
+                <input class="form-control" @bind="telefono" placeholder="1122334455" />
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Email *</label>
+                <input class="form-control" type="email" @bind="email" placeholder="correo@ejemplo.com" />
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Fecha de Nacimiento *</label>
+                <input class="form-control" type="date" @bind="fechaNacimiento" />
+            </div>
+
+            <div class="col-12">
+                <label class="form-label fw-bold">Dirección *</label>
+                <input class="form-control" @bind="direccion" placeholder="Calle Falsa 123" />
+            </div>
+
+            <div class="col-12">
+                <label class="form-label fw-bold">Contraseña *</label>
+                <input class="form-control" type="password" @bind="contrasena" placeholder="Crea una contraseña segura" />
+            </div>
+
+            <div class="col-12 d-flex justify-content-between align-items-center mt-4">
+                <a href="/login" class="btn btn-outline-secondary">Volver al Login</a>
+                <button class="btn btn-success px-4" @onclick="RegistrarPaciente" disabled="@cargando">
+                    @(cargando ? "Registrando..." : "Registrarme")
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string nombre = string.Empty;
+    private string apellido = string.Empty;
+    private string dni = string.Empty;
+    private string telefono = string.Empty;
+    private string email = string.Empty;
+    private DateTime fechaNacimiento = DateTime.Today.AddYears(-20);
+    private string direccion = string.Empty;
+    private string contrasena = string.Empty;
+
+    private bool cargando = false;
+    private string? mensajeExito;
+    private string? mensajeError;
+
+    private async Task RegistrarPaciente()
+    {
+        mensajeExito = null;
+        mensajeError = null;
+
+        if (string.IsNullOrWhiteSpace(nombre) ||
+            string.IsNullOrWhiteSpace(apellido) ||
+            string.IsNullOrWhiteSpace(dni) ||
+            string.IsNullOrWhiteSpace(telefono) ||
+            string.IsNullOrWhiteSpace(email) ||
+            string.IsNullOrWhiteSpace(direccion) ||
+            string.IsNullOrWhiteSpace(contrasena))
+        {
+            mensajeError = "Por favor, complete todos los campos obligatorios.";
+            return;
+        }
+
+        if (!Regex.IsMatch(dni.Trim(), @"^\d{7,8}$"))
+        {
+            mensajeError = "El DNI debe tener 7 u 8 dígitos numéricos.";
+            return;
+        }
+
+        try
+        {
+            cargando = true;
+
+            var dto = new PacienteCreacionDTO
+            {
+                NombrePaciente = nombre.Trim(),
+                ApellidoPaciente = apellido.Trim(),
+                DniPaciente = dni.Trim(),
+                TelefonoPaciente = telefono.Trim(),
+                EmailPaciente = email.Trim(),
+                DireccionPaciente = direccion.Trim(),
+                FechaNacPaciente = fechaNacimiento.ToString("yyyy-MM-dd"),
+                Contrasena = contrasena
+            };
+
+            await PacienteApiClient.CrearAsync(dto);
+
+            mensajeExito = "¡Registro exitoso! Ya podés iniciar sesión utilizando tu DNI como usuario.";
+            
+            nombre = string.Empty;
+            apellido = string.Empty;
+            dni = string.Empty;
+            telefono = string.Empty;
+            email = string.Empty;
+            direccion = string.Empty;
+            contrasena = string.Empty;
+        }
+        catch (Exception ex)
+        {
+            mensajeError = ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+}

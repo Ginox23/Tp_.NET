@@ -1,5 +1,6 @@
-﻿
 @inherits LayoutComponentBase
+@using Blazor.Server.Services
+@inject UserSessionService Session
 
 <div class="page">
 
@@ -11,7 +12,9 @@
 
         <div class="top-row px-4 app-topbar">
             <div class="topbar-content">
-                <span>Turnos Médicos</span>
+                <a href="@(Session.EstaLogueado ? "inicio" : "")" style="text-decoration: none; color: inherit; cursor: pointer; font-weight: 500;">
+                    Turnos Médicos
+                </a>
             </div>
         </div>
 

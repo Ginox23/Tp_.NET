@@ -1,0 +1,198 @@
+@page "/cargar-medico"
+
+@using API.Clients
+@using DTOs
+@using Blazor.Server.Services
+@using System.Text.RegularExpressions
+
+@inject UserSessionService Session
+@inject NavigationManager Navigation
+
+<PageTitle>Cargar Médico</PageTitle>
+
+@if (!Session.EstaLogueado)
+{
+    <div class="alert alert-danger">
+        Debe iniciar sesión para acceder a esta sección.
+    </div>
+}
+else if (!Session.EsAdministrador)
+{
+    <div class="alert alert-danger">
+        No tiene permisos de administrador para acceder a esta sección.
+    </div>
+}
+else
+{
+    <div class="container mt-4" style="max-width: 600px;">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">👨‍⚕️ Cargar Nuevo Médico</h4>
+            </div>
+            <div class="card-body p-4">
+                @if (!string.IsNullOrEmpty(mensajeExito))
+                {
+                    <div class="alert alert-success">
+                        @mensajeExito
+                    </div>
+                }
+
+                @if (!string.IsNullOrEmpty(mensajeError))
+                {
+                    <div class="alert alert-danger">
+                        @mensajeError
+                    </div>
+                }
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Nombre *</label>
+                    <input class="form-control" @bind="nombre" placeholder="Ingrese nombre del médico" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Apellido *</label>
+                    <input class="form-control" @bind="apellido" placeholder="Ingrese apellido del médico" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Matrícula (formato MAT-XXXX) *</label>
+                    <input class="form-control" @bind="matricula" placeholder="Ej: MAT-1234" maxlength="8" />
+                    <small class="text-muted">El número de matrícula será también el nombre de usuario del médico.</small>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Teléfono *</label>
+                    <input class="form-control" @bind="telefono" placeholder="Ej: 1122334455" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Especialidad *</label>
+                    @if (cargandoEspecialidades)
+                    {
+                        <p class="text-muted">Cargando especialidades...</p>
+                    }
+                    else
+                    {
+                        <select class="form-select" @bind="idEspecialidadSeleccionada">
+                            <option value="0">-- Seleccione una especialidad --</option>
+                            @foreach (var esp in especialidades)
+                            {
+                                <option value="@esp.IdEspecialidad">@esp.NombreEspecialidad</option>
+                            }
+                        </select>
+                    }
+                </div>
+
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="/gestion-admin" class="btn btn-outline-secondary">
+                        Volver a Gestión
+                    </a>
+                    <button class="btn btn-primary" @onclick="GuardarMedico" disabled="@guardando">
+                        @(guardando ? "Guardando..." : "Guardar Médico")
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private string nombre = string.Empty;
+    private string apellido = string.Empty;
+    private string matricula = string.Empty;
+    private string telefono = string.Empty;
+    private int idEspecialidadSeleccionada = 0;
+
+    private List<EspecialidadDTO> especialidades = new();
+    private bool cargandoEspecialidades = true;
+    private bool guardando = false;
+
+    private string? mensajeExito;
+    private string? mensajeError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Session.EstaLogueado || !Session.EsAdministrador)
+        {
+            return;
+        }
+
+        await CargarEspecialidades();
+    }
+
+    private async Task CargarEspecialidades()
+    {
+        try
+        {
+            cargandoEspecialidades = true;
+            var dtos = await EspecialidadApiClient.GetAllAsync(Session.Usuario?.Token);
+            especialidades = dtos.OrderBy(e => e.NombreEspecialidad).ToList();
+        }
+        catch (Exception ex)
+        {
+            mensajeError = $"Error al cargar especialidades: {ex.Message}";
+        }
+        finally
+        {
+            cargandoEspecialidades = false;
+        }
+    }
+
+    private async Task GuardarMedico()
+    {
+        mensajeExito = null;
+        mensajeError = null;
+
+        if (string.IsNullOrWhiteSpace(nombre) ||
+            string.IsNullOrWhiteSpace(apellido) ||
+            string.IsNullOrWhiteSpace(matricula) ||
+            string.IsNullOrWhiteSpace(telefono))
+        {
+            mensajeError = "Por favor, complete todos los campos de texto.";
+            return;
+        }
+
+        if (!Regex.IsMatch(matricula.Trim(), @"^MAT-\d{4}$"))
+        {
+            mensajeError = "La matrícula debe tener formato MAT-XXXX (ej: MAT-1234).";
+            return;
+        }
+
+        if (idEspecialidadSeleccionada <= 0)
+        {
+            mensajeError = "Debe seleccionar una especialidad.";
+            return;
+        }
+
+        try
+        {
+            guardando = true;
+
+            var dto = new CreateMedicoDTO
+            {
+                NombreMedico = nombre.Trim(),
+                ApellidoMedico = apellido.Trim(),
+                NroMatricula = matricula.Trim(),
+                TelefonoMedico = telefono.Trim(),
+                IdEspecialidad = idEspecialidadSeleccionada
+            };
+
+            await MedicoApiClient.AddAsync(dto, Session.Usuario?.Token);
+
+            mensajeExito = "¡Médico creado con éxito!";
+            nombre = string.Empty;
+            apellido = string.Empty;
+            matricula = string.Empty;
+            telefono = string.Empty;
+            idEspecialidadSeleccionada = 0;
+        }
+        catch (Exception ex)
+        {
+            mensajeError = ex.Message;
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+}

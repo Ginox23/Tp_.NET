@@ -1,28 +1,136 @@
-﻿
 @page "/inicio"
+@using Blazor.Server.Services
+@inject UserSessionService Session
+@inject NavigationManager Navigation
 
-<PageTitle>Inicio</PageTitle>
+<PageTitle>Inicio - Turnos Médicos</PageTitle>
 
-<div class="home-page">
+<div class="dashboard-container">
 
-    <section class="home-welcome">
-
-        <div class="home-icon">
-            🏥
+    <!-- Tarjeta de bienvenida superior -->
+    <section class="dashboard-header-card">
+        <div class="dashboard-user-info">
+            <div class="dashboard-avatar">
+                @if (Session.EsAdministrador)
+                {
+                    <span>👑</span>
+                }
+                else if (Session.EsMedico)
+                {
+                    <span>👨‍⚕️</span>
+                }
+                else
+                {
+                    <span>🏥</span>
+                }
+            </div>
+            <div>
+                <h2 class="dashboard-greeting">Bienvenido/a, @(Session.Usuario?.NombreCompleto ?? "Usuario")</h2>
+                <div class="dashboard-badges">
+                    <span class="badge-role @(Session.EsAdministrador ? "badge-admin" : Session.EsMedico ? "badge-medico" : "badge-paciente")">
+                        @Session.Usuario?.Rol
+                    </span>
+                    @if (!string.IsNullOrEmpty(Session.Usuario?.IdentificadorEspecifico))
+                    {
+                        <span class="badge-id">
+                            ID / Matrícula / DNI: <strong>@Session.Usuario.IdentificadorEspecifico</strong>
+                        </span>
+                    }
+                </div>
+            </div>
         </div>
-
-        <div class="home-content">
-
-            <h1>Bienvenido al sistema de Turnos Médicos</h1>
-
-            <p>
-                Gestioná tus turnos médicos de manera simple,
-                rápida y segura.
-            </p>
-
-        </div>
-
     </section>
+
+    <!-- Opciones según el rol -->
+    @if (Session.EsAdministrador)
+    {
+        <div class="dashboard-section-card">
+            <h4 class="section-title">⚡ Panel de Administración</h4>
+            <div class="dashboard-grid">
+                <a href="/gestion-admin" class="action-card card-admin">
+                    <div class="action-icon">⚙️</div>
+                    <div class="action-text">
+                        <h5>Gestión de Usuarios</h5>
+                        <p>Baja lógica, reactivar y listado general con filtros</p>
+                    </div>
+                </a>
+                <a href="/cargar-medico" class="action-card card-primary">
+                    <div class="action-icon">👨‍⚕️</div>
+                    <div class="action-text">
+                        <h5>Cargar Médico</h5>
+                        <p>Nuevo profesional con validación de matrícula MAT-XXXX</p>
+                    </div>
+                </a>
+                <a href="/cargar-especialidad" class="action-card card-success">
+                    <div class="action-icon">🩺</div>
+                    <div class="action-text">
+                        <h5>Cargar Especialidad</h5>
+                        <p>Registrar nuevas ramas médicas en el sistema</p>
+                    </div>
+                </a>
+                <a href="/turnos-medico" class="action-card card-info">
+                    <div class="action-icon">📅</div>
+                    <div class="action-text">
+                        <h5>Ver Todos los Turnos</h5>
+                        <p>Supervisión integral de citas y estados</p>
+                    </div>
+                </a>
+                <a href="/solicitudes-usuarios" class="action-card card-warning">
+                    <div class="action-icon">📋</div>
+                    <div class="action-text">
+                        <h5>Solicitudes de Registro</h5>
+                        <p>Aprobación y rechazo de nuevos usuarios</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    }
+    else if (Session.EsMedico)
+    {
+        <div class="dashboard-section-card">
+            <h4 class="section-title">🩺 Panel Médico</h4>
+            <div class="dashboard-grid">
+                <a href="/turnos-medico" class="action-card card-primary">
+                    <div class="action-icon">📅</div>
+                    <div class="action-text">
+                        <h5>Mis Turnos Médicos</h5>
+                        <p>Consultar, confirmar o cancelar citas asignadas</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    }
+    else if (Session.EsPaciente)
+    {
+        <div class="dashboard-section-card">
+            <h4 class="section-title">👤 Panel del Paciente</h4>
+            <div class="dashboard-grid">
+                <a href="/crear-turno" class="action-card card-success">
+                    <div class="action-icon">➕</div>
+                    <div class="action-text">
+                        <h5>Solicitar Nuevo Turno</h5>
+                        <p>Elegí especialidad, profesional y horario</p>
+                    </div>
+                </a>
+                <a href="/turnos-paciente" class="action-card card-primary">
+                    <div class="action-icon">📋</div>
+                    <div class="action-text">
+                        <h5>Mis Turnos Agendados</h5>
+                        <p>Historial y estado de tus citas médicas</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    }
 
 </div>
 
+@code {
+    protected override void OnInitialized()
+    {
+        if (!Session.EstaLogueado)
+        {
+            Navigation.NavigateTo("/");
+        }
+    }
+}

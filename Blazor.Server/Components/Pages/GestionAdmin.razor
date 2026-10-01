@@ -1,0 +1,440 @@
+@page "/gestion-admin"
+
+@using API.Clients
+@using DTOs
+@using Blazor.Server.Services
+
+@inject UserSessionService Session
+@inject NavigationManager Navigation
+
+<PageTitle>Gestión de Administrador</PageTitle>
+
+@if (!Session.EstaLogueado)
+{
+    <div class="alert alert-danger m-3">
+        Debe iniciar sesión para acceder a esta sección.
+    </div>
+}
+else if (!Session.EsAdministrador)
+{
+    <div class="alert alert-danger m-3">
+        No tiene permisos de administrador para acceder a esta sección.
+    </div>
+}
+else
+{
+    <div class="admin-container">
+        <!-- Encabezado y Acciones rápidas -->
+        <div class="admin-header">
+            <h2 class="admin-title">⚙️ Gestión del Administrador</h2>
+            <div class="admin-quick-actions">
+                <a href="/cargar-medico" class="btn btn-primary">
+                    ➕ Cargar Médico
+                </a>
+                <a href="/cargar-especialidad" class="btn btn-success">
+                    ➕ Cargar Especialidad
+                </a>
+            </div>
+        </div>
+
+        <!-- Búsqueda y Gestión individual de Usuario -->
+        <div class="admin-card">
+            <div class="admin-card-header bg-dark text-white">
+                <span>🔍 Búsqueda y Gestión de Usuario (Baja Lógica / Reactivación)</span>
+            </div>
+            <div class="admin-card-body">
+                <div class="row g-2 align-items-center">
+                    <div class="col-12 col-md-8 col-lg-6">
+                        <input class="form-control" placeholder="Nombre de usuario exacto (ej: admin, 12345678, MAT-1234)" @bind="usernameBusqueda" @bind:event="oninput" @onkeyup="BuscarEnter" />
+                    </div>
+                    <div class="col-12 col-md-4 col-lg-2">
+                        <button class="btn btn-primary w-100" @onclick="BuscarUsuario" disabled="@buscando">
+                            @(buscando ? "Buscando..." : "Buscar")
+                        </button>
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(mensajeAccion))
+                {
+                    <div class="alert @(accionExitosa ? "alert-success" : "alert-danger") mt-3 mb-0">
+                        @mensajeAccion
+                    </div>
+                }
+
+                @if (usuarioBuscado != null)
+                {
+                    <div class="user-badge-preview">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                            <div>
+                                <h6 class="mb-1"><strong>Usuario:</strong> @usuarioBuscado.NombreUsuario | <strong>Rol:</strong> @usuarioBuscado.Rol | <strong>Nombre:</strong> @usuarioBuscado.NombreCompleto</h6>
+                                <p class="mb-0 text-muted">
+                                    <strong>Teléfono:</strong> @(usuarioBuscado.Telefono ?? "N/A") |
+                                    <strong>Identificador:</strong> @(usuarioBuscado.IdentificadorEspecifico ?? "N/A") |
+                                    <strong>Estado:</strong>
+                                    <span class="badge @(usuarioBuscado.Activo ? "bg-success" : "bg-danger")">
+                                        @(usuarioBuscado.Activo ? "ACTIVO" : "INACTIVO (Baja Lógica)")
+                                    </span>
+                                </p>
+                            </div>
+                            <div>
+                                @if (usuarioBuscado.Rol.Equals("ADMIN", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    <span class="badge bg-secondary p-2">Los administradores no pueden modificarse</span>
+                                }
+                                else if (usuarioBuscado.Activo)
+                                {
+                                    <button class="btn btn-danger" @onclick="DarBajaLogica" disabled="@ejecutandoAccion">
+                                        🚫 Dar Baja Lógica
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-success" @onclick="ReactivarUsuario" disabled="@ejecutandoAccion">
+                                        ✅ Reactivar Usuario
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Filtros y Listados en Grilla -->
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <span>📋 @tituloGrilla</span>
+                <div class="btn-group" role="group">
+                    <button type="button" class="btn btn-outline-primary @(tipoVista == "TODOS" ? "active" : "")" @onclick="CargarTodosUsuarios">
+                        Todos los Usuarios
+                    </button>
+                    <button type="button" class="btn btn-outline-primary @(tipoVista == "PACIENTES" ? "active" : "")" @onclick="CargarPacientes">
+                        Pacientes
+                    </button>
+                    <button type="button" class="btn btn-outline-primary @(tipoVista == "MEDICOS" ? "active" : "")" @onclick="CargarMedicos">
+                        Médicos
+                    </button>
+                    <button type="button" class="btn btn-outline-primary @(tipoVista == "ESPECIALIDADES" ? "active" : "")" @onclick="CargarEspecialidades">
+                        Especialidades
+                    </button>
+                </div>
+            </div>
+            <div class="admin-card-body p-0">
+                @if (cargandoGrilla)
+                {
+                    <div class="p-4 text-center">
+                        <div class="spinner-border text-primary" role="status"></div>
+                        <p class="mt-2 text-muted">Cargando datos...</p>
+                    </div>
+                }
+                else if (tipoVista == "ESPECIALIDADES")
+                {
+                    @if (!listaEspecialidades.Any())
+                    {
+                        <div class="p-4 text-center text-muted">No se encontraron especialidades.</div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive-custom">
+                            <table class="table table-striped table-hover mb-0">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Nombre Especialidad</th>
+                                        <th>Descripción</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var esp in listaEspecialidades)
+                                    {
+                                        <tr>
+                                            <td>@esp.IdEspecialidad</td>
+                                            <td><strong>@esp.NombreEspecialidad</strong></td>
+                                            <td>@esp.Description</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                }
+                else
+                {
+                    @if (!listaUsuarios.Any())
+                    {
+                        <div class="p-4 text-center text-muted">No se encontraron usuarios.</div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive-custom">
+                            <table class="table table-striped table-hover mb-0">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Usuario</th>
+                                        <th>Rol</th>
+                                        <th>Nombre Completo</th>
+                                        <th>Teléfono</th>
+                                        <th>Identificador</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var u in listaUsuarios)
+                                    {
+                                        <tr>
+                                            <td>@u.IdUsuario</td>
+                                            <td>@u.NombreUsuario</td>
+                                            <td>
+                                                <span class="badge @(u.Rol == "ADMIN" ? "bg-dark" : u.Rol == "MEDICO" ? "bg-info text-dark" : "bg-secondary")">
+                                                    @u.Rol
+                                                </span>
+                                            </td>
+                                            <td>@u.NombreCompleto</td>
+                                            <td>@(string.IsNullOrWhiteSpace(u.Telefono) ? "N/A" : u.Telefono)</td>
+                                            <td>@(string.IsNullOrWhiteSpace(u.IdentificadorEspecifico) ? "N/A" : u.IdentificadorEspecifico)</td>
+                                            <td>
+                                                <span class="badge @(u.Activo ? "bg-success" : "bg-danger")">
+                                                    @(u.Activo ? "Activo" : "Inactivo")
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private string usernameBusqueda = string.Empty;
+    private UsuarioDTO? usuarioBuscado;
+    private bool buscando = false;
+    private bool ejecutandoAccion = false;
+    private string? mensajeAccion;
+    private bool accionExitosa = false;
+
+    private string tipoVista = "TODOS";
+    private string tituloGrilla = "Listado de Todos los Usuarios";
+    private bool cargandoGrilla = false;
+
+    private List<UsuarioDTO> listaUsuarios = new();
+    private List<EspecialidadDTO> listaEspecialidades = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Session.EstaLogueado || !Session.EsAdministrador)
+        {
+            return;
+        }
+
+        await CargarTodosUsuarios();
+    }
+
+    private async Task BuscarEnter(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await BuscarUsuario();
+        }
+    }
+
+    private async Task BuscarUsuario()
+    {
+        if (string.IsNullOrWhiteSpace(usernameBusqueda))
+        {
+            usuarioBuscado = null;
+            mensajeAccion = "Por favor ingrese un nombre de usuario.";
+            accionExitosa = false;
+            return;
+        }
+
+        try
+        {
+            buscando = true;
+            mensajeAccion = null;
+            usuarioBuscado = await UsuarioApiClient.GetByNombreAsync(usernameBusqueda.Trim(), Session.Usuario?.Token);
+
+            if (usuarioBuscado == null)
+            {
+                mensajeAccion = $"No se encontró ningún usuario con nombre '{usernameBusqueda.Trim()}'.";
+                accionExitosa = false;
+            }
+        }
+        catch (Exception ex)
+        {
+            usuarioBuscado = null;
+            mensajeAccion = ex.Message;
+            accionExitosa = false;
+        }
+        finally
+        {
+            buscando = false;
+        }
+    }
+
+    private async Task DarBajaLogica()
+    {
+        if (usuarioBuscado == null) return;
+
+        try
+        {
+            ejecutandoAccion = true;
+            mensajeAccion = null;
+            await UsuarioApiClient.BajaLogicaAsync(usuarioBuscado.NombreUsuario, Session.Usuario?.Token);
+
+            usuarioBuscado.Activo = false;
+            accionExitosa = true;
+            mensajeAccion = $"El usuario '{usuarioBuscado.NombreUsuario}' fue dado de baja lógica correctamente.";
+
+            await RefrescarGrillaActual();
+        }
+        catch (Exception ex)
+        {
+            accionExitosa = false;
+            mensajeAccion = ex.Message;
+        }
+        finally
+        {
+            ejecutandoAccion = false;
+        }
+    }
+
+    private async Task ReactivarUsuario()
+    {
+        if (usuarioBuscado == null) return;
+
+        try
+        {
+            ejecutandoAccion = true;
+            mensajeAccion = null;
+            await UsuarioApiClient.ActivarAsync(usuarioBuscado.NombreUsuario, Session.Usuario?.Token);
+
+            usuarioBuscado.Activo = true;
+            accionExitosa = true;
+            mensajeAccion = $"El usuario '{usuarioBuscado.NombreUsuario}' fue reactivado correctamente.";
+
+            await RefrescarGrillaActual();
+        }
+        catch (Exception ex)
+        {
+            accionExitosa = false;
+            mensajeAccion = ex.Message;
+        }
+        finally
+        {
+            ejecutandoAccion = false;
+        }
+    }
+
+    private async Task CargarTodosUsuarios()
+    {
+        tipoVista = "TODOS";
+        tituloGrilla = "Cargando todos los usuarios...";
+        cargandoGrilla = true;
+
+        try
+        {
+            var usuarios = await UsuarioApiClient.GetAllAsync(null, Session.Usuario?.Token);
+            listaUsuarios = usuarios.ToList();
+            tituloGrilla = $"Listado de Todos los Usuarios ({listaUsuarios.Count} registros)";
+        }
+        catch (Exception ex)
+        {
+            tituloGrilla = $"Error al cargar usuarios: {ex.Message}";
+        }
+        finally
+        {
+            cargandoGrilla = false;
+        }
+    }
+
+    private async Task CargarPacientes()
+    {
+        tipoVista = "PACIENTES";
+        tituloGrilla = "Cargando pacientes...";
+        cargandoGrilla = true;
+
+        try
+        {
+            var usuarios = await UsuarioApiClient.GetAllAsync("PACIENTE", Session.Usuario?.Token);
+            listaUsuarios = usuarios.ToList();
+            tituloGrilla = $"Listado de Usuarios [PACIENTE] ({listaUsuarios.Count} encontrados)";
+        }
+        catch (Exception ex)
+        {
+            tituloGrilla = $"Error al cargar pacientes: {ex.Message}";
+        }
+        finally
+        {
+            cargandoGrilla = false;
+        }
+    }
+
+    private async Task CargarMedicos()
+    {
+        tipoVista = "MEDICOS";
+        tituloGrilla = "Cargando médicos...";
+        cargandoGrilla = true;
+
+        try
+        {
+            var usuarios = await UsuarioApiClient.GetAllAsync("MEDICO", Session.Usuario?.Token);
+            listaUsuarios = usuarios.ToList();
+            tituloGrilla = $"Listado de Usuarios [MEDICO] ({listaUsuarios.Count} encontrados)";
+        }
+        catch (Exception ex)
+        {
+            tituloGrilla = $"Error al cargar médicos: {ex.Message}";
+        }
+        finally
+        {
+            cargandoGrilla = false;
+        }
+    }
+
+    private async Task CargarEspecialidades()
+    {
+        tipoVista = "ESPECIALIDADES";
+        tituloGrilla = "Cargando especialidades...";
+        cargandoGrilla = true;
+
+        try
+        {
+            var especialidades = await EspecialidadApiClient.GetAllAsync(Session.Usuario?.Token);
+            listaEspecialidades = especialidades.OrderBy(e => e.IdEspecialidad).ToList();
+            tituloGrilla = $"Listado de Especialidades ({listaEspecialidades.Count} registros)";
+        }
+        catch (Exception ex)
+        {
+            tituloGrilla = $"Error al cargar especialidades: {ex.Message}";
+        }
+        finally
+        {
+            cargandoGrilla = false;
+        }
+    }
+
+    private async Task RefrescarGrillaActual()
+    {
+        switch (tipoVista)
+        {
+            case "PACIENTES":
+                await CargarPacientes();
+                break;
+            case "MEDICOS":
+                await CargarMedicos();
+                break;
+            case "ESPECIALIDADES":
+                await CargarEspecialidades();
+                break;
+            default:
+                await CargarTodosUsuarios();
+                break;
+        }
+    }
+}

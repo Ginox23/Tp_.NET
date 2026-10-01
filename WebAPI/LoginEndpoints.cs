@@ -1,4 +1,4 @@
-﻿using Application.Services;
+using Application.Services;
 using DTOs;
 
 namespace WebAPI
@@ -7,7 +7,7 @@ namespace WebAPI
     {
         public static void MapLoginEndpoints(this IEndpointRouteBuilder app)
         {
-            app.MapPost("/auth/login", async (LoginDto dto, ILoginService loginService) =>
+            var handler = async (LoginDto dto, ILoginService loginService) =>
             {
                 var result = await loginService.LoginAsync(dto);
                 if (result == null)
@@ -16,8 +16,14 @@ namespace WebAPI
                 }
 
                 return Results.Ok(result);
-            })
+            };
+
+            app.MapPost("/auth/login", handler)
             .WithName("Login")
+            .WithOpenApi();
+
+            app.MapPost("/api/auth/login", handler)
+            .WithName("ApiLogin")
             .WithOpenApi();
         }
     }

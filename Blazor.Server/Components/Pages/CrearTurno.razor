@@ -1,4 +1,4 @@
-﻿@page "/crear-turno"
+@page "/crear-turno"
 @rendermode InteractiveServer
 
 @using DTOs
@@ -15,10 +15,9 @@
         <h1>Solicitar turno</h1>
 
         <p>
-            Seleccioná un médico y elegí la fecha y hora para solicitar tu turno.
+            Seleccioná una especialidad, médico, fecha y horario para agendar tu consulta médica (turnos de 15 minutos de 08:00 a 19:45 hs).
         </p>
     </div>
-
 
     @if (!Session.EstaLogueado || !Session.EsPaciente)
     {
@@ -29,7 +28,7 @@
     else if (loading)
     {
         <div class="crear-turno-message">
-            Cargando médicos...
+            Cargando especialidades y médicos...
         </div>
     }
     else
@@ -37,83 +36,96 @@
         <div class="crear-turno-card">
 
             <div class="crear-turno-field">
-
                 <label class="form-label">
-                    Médico
+                    Especialidad *
                 </label>
+                <select class="form-select" @onchange="OnEspecialidadChanged">
+                    <option value="0">-- Todas o seleccione especialidad --</option>
+                    @foreach (var esp in especialidades)
+                    {
+                        <option value="@esp.IdEspecialidad">@esp.NombreEspecialidad</option>
+                    }
+                </select>
+            </div>
 
-                <select class="form-select"
-                        @bind="nroMatricula">
-
-                    <option value="">
-                        Seleccione un médico
-                    </option>
-
-                    @foreach (var medico in medicos)
+            <div class="crear-turno-field">
+                <label class="form-label">
+                    Médico *
+                </label>
+                <select class="form-select" @bind="nroMatricula">
+                    <option value="">-- Seleccione un médico --</option>
+                    @foreach (var medico in medicosFiltrados)
                     {
                         <option value="@medico.NroMatricula">
                             @medico.NombreMedico @medico.ApellidoMedico - @medico.NroMatricula
                         </option>
                     }
-
                 </select>
-
             </div>
 
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">
+                        Fecha *
+                    </label>
+                    <input class="form-control"
+                           type="date"
+                           min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                           @bind="fechaSeleccionada" />
+                </div>
 
-            <div class="crear-turno-field">
-
-                <label class="form-label">
-                    Fecha y hora
-                </label>
-
-                <input class="form-control"
-                       type="datetime-local"
-                       @bind="fechaHora" />
-
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">
+                        Horario (cada 15 min de 08:00 a 19:45) *
+                    </label>
+                    <select class="form-select" @bind="horaSeleccionada">
+                        <option value="">-- Seleccione un horario --</option>
+                        @foreach (var h in horariosDisponibles)
+                        {
+                            <option value="@h">@h hs</option>
+                        }
+                    </select>
+                </div>
             </div>
-
 
             <div class="crear-turno-actions">
-
                 <button class="btn crear-turno-button"
                         @onclick="SolicitarTurno"
                         disabled="@creating">
-
                     @(creating ? "Solicitando..." : "Solicitar turno")
-
                 </button>
-
             </div>
 
         </div>
     }
 
-
     @if (!string.IsNullOrEmpty(mensaje))
     {
-        <div class="alert alert-success crear-turno-alert">
+        <div class="alert alert-success crear-turno-alert mt-3">
             @mensaje
         </div>
     }
 
-
     @if (!string.IsNullOrEmpty(errorMessage))
     {
-        <div class="alert alert-danger crear-turno-alert">
+        <div class="alert alert-danger crear-turno-alert mt-3">
             @errorMessage
         </div>
     }
 
 </div>
 
-
 @code {
-    private List<MedicoDTO> medicos = new();
+    private List<EspecialidadDTO> especialidades = new();
+    private List<MedicoDTO> todosMedicos = new();
+    private List<MedicoDTO> medicosFiltrados = new();
+    private List<string> horariosDisponibles = new();
 
     private int idPaciente;
+    private int idEspecialidadSeleccionada = 0;
     private string nroMatricula = string.Empty;
-    private DateTime fechaHora = DateTime.Now;
+    private DateTime fechaSeleccionada = DateTime.Today;
+    private string horaSeleccionada = string.Empty;
 
     private bool loading = true;
     private bool creating = false;
@@ -123,6 +135,8 @@
 
     protected override async Task OnInitializedAsync()
     {
+        GenerarHorarios15Minutos();
+
         if (!Session.EstaLogueado || !Session.EsPaciente)
         {
             loading = false;
@@ -130,6 +144,19 @@
         }
 
         await LoadData();
+    }
+
+    private void GenerarHorarios15Minutos()
+    {
+        horariosDisponibles.Clear();
+        // Turnos cada 15 min de 08:00 a 19:45
+        for (int hora = 8; hora <= 19; hora++)
+        {
+            horariosDisponibles.Add($"{hora:D2}:00");
+            horariosDisponibles.Add($"{hora:D2}:15");
+            horariosDisponibles.Add($"{hora:D2}:30");
+            horariosDisponibles.Add($"{hora:D2}:45");
+        }
     }
 
     private async Task LoadData()
@@ -152,8 +179,12 @@
 
             idPaciente = paciente.IdPaciente;
 
+            var espResult = await EspecialidadApiClient.GetAllAsync(Session.Usuario?.Token);
+            especialidades = espResult.OrderBy(e => e.NombreEspecialidad).ToList();
+
             var medicosResult = await MedicoApiClient.GetAllAsync();
-            medicos = medicosResult.ToList();
+            todosMedicos = medicosResult.ToList();
+            medicosFiltrados = todosMedicos;
         }
         catch (Exception ex)
         {
@@ -162,6 +193,24 @@
         finally
         {
             loading = false;
+        }
+    }
+
+    private void OnEspecialidadChanged(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out int idEsp))
+        {
+            idEspecialidadSeleccionada = idEsp;
+            nroMatricula = string.Empty;
+
+            if (idEsp > 0)
+            {
+                medicosFiltrados = todosMedicos.Where(m => m.IdEspecialidad == idEsp).ToList();
+            }
+            else
+            {
+                medicosFiltrados = todosMedicos;
+            }
         }
     }
 
@@ -184,7 +233,18 @@
                 return;
             }
 
-            if (fechaHora <= DateTime.Now)
+            if (string.IsNullOrWhiteSpace(horaSeleccionada))
+            {
+                errorMessage = "Debe seleccionar un horario.";
+                return;
+            }
+
+            var partesHora = horaSeleccionada.Split(':');
+            int h = int.Parse(partesHora[0]);
+            int m = int.Parse(partesHora[1]);
+            var fechaHoraCompleta = fechaSeleccionada.Date.AddHours(h).AddMinutes(m);
+
+            if (fechaHoraCompleta <= DateTime.Now)
             {
                 errorMessage = "La fecha y hora del turno debe ser futura.";
                 return;
@@ -196,7 +256,7 @@
             {
                 IdPaciente = idPaciente,
                 NroMatricula = nroMatricula,
-                FechaHora = fechaHora
+                FechaHora = fechaHoraCompleta
             };
 
             var turno = await AtencionApiClient.AddAsync(
@@ -204,11 +264,11 @@
                 Session.Usuario?.Token);
 
             mensaje =
-                $"Solicitud de turno realizada correctamente. " +
+                $"¡Turno agendado con éxito para el {fechaHoraCompleta:dd/MM/yyyy HH:mm} hs! " +
                 $"Estado: {turno.Estado}";
 
             nroMatricula = string.Empty;
-            fechaHora = DateTime.Now.AddHours(1);
+            horaSeleccionada = string.Empty;
         }
         catch (Exception ex)
         {
