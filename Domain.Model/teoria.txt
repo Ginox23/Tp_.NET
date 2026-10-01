@@ -1,4 +1,0 @@
-##Domain Model
-Es la capa que representa el dominio del sistema, es decir, los conceptos propios del TP de turnos médicos.
-
-"¿Qué cosas existen en nuestro sistema y que caracteristicas tienen?"
