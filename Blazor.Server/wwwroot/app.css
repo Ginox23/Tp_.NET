@@ -652,6 +652,73 @@ main {
         }
 }
 
+
+/* =========================================================
+   REGISTRO DE PACIENTE
+   ========================================================= */
+
+.register-link {
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid #e9ecef;
+    text-align: center;
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+.register-link span {
+    margin-right: 0.25rem;
+}
+
+.register-link a {
+   color: #155568;
+   font-weight: 700;
+   text-decoration: none;
+   transition: color 0.2s ease;
+}
+
+.register-link a:hover {
+   color: #16aaa5;
+   text-decoration: underline;
+}
+
+
+/* =========================================================
+   REGISTRO - CAMPOS
+   ========================================================= */
+
+.login-field input[type="date"] {
+    color: #495057;
+}
+
+.login-field input[type="date"]:focus {
+    color: #212529;
+}
+
+
+/* =========================================================
+   REGISTRO - CELULAR
+   ========================================================= */
+
+@media (max-width: 480px) {
+
+    .login-field {
+        margin-bottom: 1rem;
+    }
+
+        .login-field label {
+            font-size: 0.9rem;
+        }
+
+        .login-field .form-control {
+            min-height: 44px;
+            font-size: 0.95rem;
+        }
+
+    .register-link {
+        margin-top: 1.25rem;
+    }
+}
+
 /* =========================================================
    TURNOS
    ========================================================= */

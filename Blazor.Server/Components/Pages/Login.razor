@@ -39,6 +39,7 @@
 
                 <input class="form-control"
                        @bind="nombreUsuario"
+                       autocomplete="username"
                        placeholder="Ingrese su usuario" />
 
             </div>
@@ -53,6 +54,7 @@
                 <input class="form-control"
                        type="password"
                        @bind="contrasena"
+                       autocomplete="current-password"
                        placeholder="Ingrese su contraseña" />
 
             </div>
@@ -87,7 +89,15 @@
 
                 </div>
             }
+            <div class="register-link">
 
+                <span>¿No tenés una cuenta?</span>
+
+                <a href="/registro">
+                    Registrate acá
+                </a>
+
+            </div>
         </div>
 
     </div>

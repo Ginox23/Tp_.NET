@@ -1,0 +1,317 @@
+﻿@page "/registro"
+
+@using DTOs
+@using API.Clients
+@using System.Text.RegularExpressions
+@using System.Net.Mail
+
+@inject NavigationManager Navigation
+
+<PageTitle>Registrarse</PageTitle>
+
+<div class="login-page">
+
+    <div class="login-card">
+
+        <div class="login-header">
+
+            <div class="login-icon">
+                🏥
+            </div>
+
+            <h1>Crear cuenta</h1>
+
+            <p>
+                Registrate como paciente
+            </p>
+
+        </div>
+
+
+        <div class="login-form">
+
+            <div class="login-field">
+
+                <label>Nombre</label>
+
+                <input class="form-control"
+                       @bind="nombre"
+                       autocomplete="given-name"
+                       placeholder="Ingrese su nombre" />
+
+            </div>
+
+
+            <div class="login-field">
+
+                <label>Apellido</label>
+
+                <input class="form-control"
+                       @bind="apellido"
+                       autocomplete="family-name"
+                       placeholder="Ingrese su apellido" />
+
+            </div>
+
+
+            <div class="login-field">
+
+                <label>DNI</label>
+
+                <input class="form-control"
+                       @bind="dni"
+                       autocomplete="username"
+                       inputmode="numeric"
+                       placeholder="Ingrese su DNI" />
+
+            </div>
+
+
+            <div class="login-field">
+
+                <label>Dirección</label>
+
+                <input class="form-control"
+                       @bind="direccion"
+                       autocomplete="street-address"
+                       placeholder="Ingrese su dirección" />
+
+            </div>
+
+
+            <div class="login-field">
+
+                <label>Teléfono</label>
+
+                <input class="form-control"
+                       @bind="telefono"
+                       autocomplete="tel"
+                       inputmode="numeric"
+                       placeholder="Ingrese su teléfono" />
+
+            </div>
+
+
+            <div class="login-field">
+
+                <label>Email</label>
+
+                <input class="form-control"
+                       type="email"
+                       @bind="email"
+                       autocomplete="email"
+                       placeholder="Ingrese su email" />
+
+            </div>
+
+
+            <div class="login-field">
+
+                <label>Fecha de nacimiento</label>
+
+                <input class="form-control"
+                       type="text"
+                       @bind="fechaNacimiento"
+                       autocomplete="bday"
+                       placeholder="dd/MM/yyyy" />
+
+            </div>
+
+
+            <div class="login-field">
+
+                <label>Contraseña</label>
+
+                <input class="form-control"
+                       type="password"
+                       @bind="contrasena"
+                       autocomplete="new-password"
+                       placeholder="Ingrese una contraseña" />
+
+            </div>
+
+
+            <button class="btn login-button"
+                    @onclick="RegistrarPaciente"
+                    disabled="@loading">
+
+                @(loading ? "Registrando..." : "Registrarse")
+
+            </button>
+
+
+            @if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <div class="alert alert-danger login-alert">
+                    @errorMessage
+                </div>
+            }
+
+
+            @if (!string.IsNullOrEmpty(successMessage))
+            {
+                <div class="alert alert-success login-alert">
+                    @successMessage
+                </div>
+            }
+
+
+            <div class="register-link">
+
+                ¿Ya tenés una cuenta?
+
+                <a href="/login">
+                    Iniciá sesión
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+@code {
+
+    private string nombre = string.Empty;
+    private string apellido = string.Empty;
+    private string dni = string.Empty;
+    private string direccion = string.Empty;
+    private string telefono = string.Empty;
+    private string email = string.Empty;
+    private string fechaNacimiento = string.Empty;
+    private string contrasena = string.Empty;
+
+    private bool loading;
+
+    private string errorMessage = string.Empty;
+    private string successMessage = string.Empty;
+
+
+    private async Task RegistrarPaciente()
+    {
+        try
+        {
+            loading = true;
+
+            errorMessage = string.Empty;
+            successMessage = string.Empty;
+
+            if (string.IsNullOrWhiteSpace(nombre) ||
+                string.IsNullOrWhiteSpace(apellido) ||
+                string.IsNullOrWhiteSpace(dni) ||
+                string.IsNullOrWhiteSpace(direccion) ||
+                string.IsNullOrWhiteSpace(telefono) ||
+                string.IsNullOrWhiteSpace(email) ||
+                string.IsNullOrWhiteSpace(fechaNacimiento) ||
+                string.IsNullOrWhiteSpace(contrasena))
+            {
+                errorMessage = "Todos los campos son obligatorios.";
+                return;
+            }
+
+            if (!Regex.IsMatch(nombre.Trim(), @"^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ\s]+$"))
+            {
+                errorMessage = "El nombre solo puede contener letras.";
+                return;
+            }
+
+            if (!Regex.IsMatch(apellido.Trim(), @"^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ\s]+$"))
+            {
+                errorMessage = "El apellido solo puede contener letras.";
+                return;
+            }
+
+            if (!Regex.IsMatch(dni.Trim(), @"^\d{7,8}$"))
+            {
+                errorMessage = "El DNI debe contener entre 7 y 8 números.";
+                return;
+            }
+
+            if (!Regex.IsMatch(telefono.Trim(), @"^\d{8,15}$"))
+            {
+                errorMessage = "El teléfono debe contener entre 8 y 15 números.";
+                return;
+            }
+
+            try
+            {
+                var mail = new MailAddress(email.Trim());
+
+                if (mail.Address != email.Trim())
+                {
+                    errorMessage = "Ingrese un email válido.";
+                    return;
+                }
+            }
+            catch
+            {
+                errorMessage = "Ingrese un email válido.";
+                return;
+            }
+
+            if (!DateTime.TryParseExact(
+                    fechaNacimiento.Trim(),
+                    "dd/MM/yyyy",
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.None,
+                    out var fechaNacimientoParsed))
+            {
+                errorMessage =
+                    "La fecha de nacimiento debe tener el formato dd/MM/yyyy.";
+
+                return;
+            }
+
+            if (fechaNacimientoParsed >= DateTime.Today)
+            {
+                errorMessage =
+                    "La fecha de nacimiento debe ser anterior a hoy.";
+
+                return;
+            }
+
+            if (contrasena.Length < 6)
+            {
+                errorMessage =
+                    "La contraseña debe tener al menos 6 caracteres.";
+
+                return;
+            }
+
+            var dto = new PacienteCreacionDTO
+            {
+                NombrePaciente = nombre.Trim(),
+                ApellidoPaciente = apellido.Trim(),
+                DniPaciente = dni.Trim(),
+                DireccionPaciente = direccion.Trim(),
+                TelefonoPaciente = telefono.Trim(),
+                EmailPaciente = email.Trim(),
+                FechaNacPaciente = fechaNacimiento.Trim(),
+                Contrasena = contrasena
+            };
+
+
+            await PacienteApiClient.CrearAsync(dto);
+
+
+            successMessage =
+                "Registro exitoso. Ya podés iniciar sesión.";
+
+
+            await Task.Delay(1500);
+
+            Navigation.NavigateTo("/login");
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+}
