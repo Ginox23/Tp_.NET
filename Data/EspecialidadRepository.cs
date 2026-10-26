@@ -14,7 +14,7 @@ namespace Data
 
         public async Task<IEnumerable<Especialidad>> GetAllAsync()
         {
-            return await context.Especialidades.OrderBy(e => e.IdEspecialidad).ToListAsync();
+            return await context.Especialidades.AsNoTracking().OrderBy(e => e.IdEspecialidad).ToListAsync();
         }
 
         public async Task<Especialidad?> GetAsync(int id)
@@ -24,8 +24,15 @@ namespace Data
 
         public async Task AddAsync(Especialidad especialidad)
         {
-            var maxId = await context.Especialidades.MaxAsync(e => (int?)e.IdEspecialidad) ?? 0;
-            await context.Database.ExecuteSqlRawAsync($"DBCC CHECKIDENT ('Especialidades', RESEED, {maxId})");
+            try
+            {
+                var maxId = await context.Especialidades.MaxAsync(e => (int?)e.IdEspecialidad) ?? 0;
+                await context.Database.ExecuteSqlInterpolatedAsync($"DBCC CHECKIDENT ('Especialidades', RESEED, {maxId})");
+            }
+            catch
+            {
+                // Si la cuenta de base de datos no cuenta con permisos administrativos para reseed, SQL Server asigna el IDENTITY normalmente.
+            }
 
             context.Especialidades.Add(especialidad);
             await context.SaveChangesAsync();

@@ -1,8 +1,3 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System;
 
 namespace Domain.Model
@@ -45,9 +40,7 @@ namespace Domain.Model
         public void SetIdDetalleAtencion(int id)
         {
             if (id < 0)
-                throw new ArgumentException(
-                    "El id debe ser mayor o igual que 0",
-                    nameof(id));
+                throw new ArgumentException("El id debe ser mayor o igual que 0", nameof(id));
 
             IdDetalleAtencion = id;
         }
@@ -55,9 +48,7 @@ namespace Domain.Model
         public void SetIdAtencion(int idAtencion)
         {
             if (idAtencion <= 0)
-                throw new ArgumentException(
-                    "El id de atención debe ser mayor que 0",
-                    nameof(idAtencion));
+                throw new ArgumentException("El id de atención debe ser mayor que 0", nameof(idAtencion));
 
             IdAtencion = idAtencion;
         }
@@ -65,9 +56,7 @@ namespace Domain.Model
         public void SetAtencion(Atencion atencion)
         {
             if (atencion == null)
-                throw new ArgumentException(
-                    "La atención no puede ser nula",
-                    nameof(atencion));
+                throw new ArgumentException("La atención no puede ser nula", nameof(atencion));
 
             Atencion = atencion;
         }
@@ -75,9 +64,7 @@ namespace Domain.Model
         public void SetDescripcion(string descripcion)
         {
             if (string.IsNullOrWhiteSpace(descripcion))
-                throw new ArgumentException(
-                    "La descripción no puede ser nula o vacía",
-                    nameof(descripcion));
+                throw new ArgumentException("La descripción no puede ser nula o vacía", nameof(descripcion));
 
             Descripcion = descripcion;
         }
@@ -85,9 +72,7 @@ namespace Domain.Model
         public void SetCantidad(int cantidad)
         {
             if (cantidad <= 0)
-                throw new ArgumentException(
-                    "La cantidad debe ser mayor que 0",
-                    nameof(cantidad));
+                throw new ArgumentException("La cantidad debe ser mayor que 0", nameof(cantidad));
 
             Cantidad = cantidad;
         }
@@ -95,9 +80,7 @@ namespace Domain.Model
         public void SetPrecioUnitario(decimal precioUnitario)
         {
             if (precioUnitario < 0)
-                throw new ArgumentException(
-                    "El precio unitario no puede ser negativo",
-                    nameof(precioUnitario));
+                throw new ArgumentException("El precio unitario no puede ser negativo", nameof(precioUnitario));
 
             PrecioUnitario = precioUnitario;
         }

@@ -1,11 +1,10 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using Data;
-using DTOs;
 using Domain.Model;
+using DTOs;
 using Microsoft.EntityFrameworkCore;
 
 namespace Application.Services
@@ -22,6 +21,7 @@ namespace Application.Services
         public async Task<IEnumerable<UsuarioPendienteDTO>> GetPendientesAsync()
         {
             var usuarios = await _context.Usuarios
+                .AsNoTracking()
                 .Where(u =>
                     !u.Activo &&
                     (u.Rol == "PACIENTE" || u.Rol == "MEDICO"))
@@ -60,24 +60,20 @@ namespace Application.Services
 
             if (usuario == null)
             {
-                throw new ArgumentException(
-                    $"No existe un usuario con ID {idUsuario}.");
+                throw new ArgumentException($"No existe un usuario con ID {idUsuario}.");
             }
 
             if (usuario.Rol == "ADMIN")
             {
-                throw new InvalidOperationException(
-                    "No se puede activar un administrador desde este proceso.");
+                throw new InvalidOperationException("No se puede activar un administrador desde este proceso.");
             }
 
             if (usuario.Activo)
             {
-                throw new InvalidOperationException(
-                    "El usuario ya se encuentra activo.");
+                throw new InvalidOperationException("El usuario ya se encuentra activo.");
             }
 
             usuario.Activar();
-
             await _context.SaveChangesAsync();
         }
 
@@ -88,24 +84,20 @@ namespace Application.Services
 
             if (usuario == null)
             {
-                throw new ArgumentException(
-                    $"No existe un usuario con ID {idUsuario}.");
+                throw new ArgumentException($"No existe un usuario con ID {idUsuario}.");
             }
 
             if (usuario.Rol == "ADMIN")
             {
-                throw new InvalidOperationException(
-                    "No se puede rechazar un administrador.");
+                throw new InvalidOperationException("No se puede rechazar un administrador.");
             }
 
             if (usuario.Activo)
             {
-                throw new InvalidOperationException(
-                    "Solo se pueden rechazar usuarios pendientes.");
+                throw new InvalidOperationException("Solo se pueden rechazar usuarios pendientes.");
             }
 
             _context.Usuarios.Remove(usuario);
-
             await _context.SaveChangesAsync();
         }
     }

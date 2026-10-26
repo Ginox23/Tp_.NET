@@ -13,7 +13,7 @@ namespace WebAPI
             // GET /usuarios
             app.MapGet("/usuarios", async (string? rol, TurnosMedicosContext context) =>
             {
-                var query = context.Usuarios.AsQueryable();
+                var query = context.Usuarios.AsNoTracking().AsQueryable();
                 if (!string.IsNullOrWhiteSpace(rol))
                 {
                     query = query.Where(u => u.Rol == rol.Trim().ToUpper());
@@ -29,7 +29,7 @@ namespace WebAPI
             // GET /usuarios/{nombreUsuario}
             app.MapGet("/usuarios/{nombreUsuario}", async (string nombreUsuario, TurnosMedicosContext context) =>
             {
-                var usuario = await context.Usuarios.FirstOrDefaultAsync(u => u.NombreUsuario.ToLower() == nombreUsuario.ToLower());
+                var usuario = await context.Usuarios.AsNoTracking().FirstOrDefaultAsync(u => u.NombreUsuario.ToLower() == nombreUsuario.ToLower());
                 if (usuario == null)
                 {
                     return Results.NotFound(new { error = $"No se encontró ningún usuario con nombre '{nombreUsuario}'." });
@@ -73,7 +73,7 @@ namespace WebAPI
             // PUT /usuarios/{nombreUsuario}/baja-logica
             app.MapPut("/usuarios/{nombreUsuario}/baja-logica", async (string nombreUsuario, TurnosMedicosContext context) =>
             {
-                var usuario = await context.Usuarios.FirstOrDefaultAsync(u => u.NombreUsuario.ToLower() == nombreUsuario.ToLower());
+                var usuario = await context.Usuarios.AsNoTracking().FirstOrDefaultAsync(u => u.NombreUsuario.ToLower() == nombreUsuario.ToLower());
                 if (usuario == null)
                 {
                     return Results.NotFound(new { error = $"No se encontró ningún usuario con nombre '{nombreUsuario}'." });
@@ -96,7 +96,7 @@ namespace WebAPI
             // PUT /usuarios/{nombreUsuario}/activar
             app.MapPut("/usuarios/{nombreUsuario}/activar", async (string nombreUsuario, TurnosMedicosContext context) =>
             {
-                var usuario = await context.Usuarios.FirstOrDefaultAsync(u => u.NombreUsuario.ToLower() == nombreUsuario.ToLower());
+                var usuario = await context.Usuarios.AsNoTracking().FirstOrDefaultAsync(u => u.NombreUsuario.ToLower() == nombreUsuario.ToLower());
                 if (usuario == null)
                 {
                     return Results.NotFound(new { error = $"No se encontró ningún usuario con nombre '{nombreUsuario}'." });

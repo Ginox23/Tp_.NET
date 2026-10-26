@@ -31,6 +31,9 @@ namespace WinFormsApp
             btnVerMedicosUsuarios = new Button();
             btnVerEspecialidades = new Button();
             btnVerDetallesAtencion = new Button();
+            btnVerSolicitudesPendientes = new Button();
+            btnAprobarSolicitud = new Button();
+            btnRechazarSolicitud = new Button();
             lblTituloGrilla = new Label();
             btnVerUsuarios = new Button();
             dgvResultados = new DataGridView();
@@ -115,25 +118,20 @@ namespace WinFormsApp
             lblInfoUsuario.Name = "lblInfoUsuario";
             lblInfoUsuario.Size = new Size(276, 20);
             lblInfoUsuario.TabIndex = 3;
-            lblInfoUsuario.Text = "Ingrese un nombre de usuario para buscar.";
+            lblInfoUsuario.Text = "Ingrese un usuario para ver su estado.";
             // 
             // btnBuscar
             // 
-            btnBuscar.BackColor = Color.DodgerBlue;
-            btnBuscar.FlatStyle = FlatStyle.Flat;
-            btnBuscar.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnBuscar.ForeColor = Color.White;
             btnBuscar.Location = new Point(490, 26);
             btnBuscar.Name = "btnBuscar";
             btnBuscar.Size = new Size(130, 32);
             btnBuscar.TabIndex = 2;
-            btnBuscar.Text = "Buscar";
-            btnBuscar.UseVisualStyleBackColor = false;
+            btnBuscar.Text = "🔍 Buscar";
+            btnBuscar.UseVisualStyleBackColor = true;
             btnBuscar.Click += btnBuscar_Click;
             // 
             // txtNombreUsuario
             // 
-            txtNombreUsuario.Font = new Font("Segoe UI", 9F);
             txtNombreUsuario.Location = new Point(180, 28);
             txtNombreUsuario.Name = "txtNombreUsuario";
             txtNombreUsuario.Size = new Size(290, 27);
@@ -142,7 +140,7 @@ namespace WinFormsApp
             // lblNombreUsuario
             // 
             lblNombreUsuario.AutoSize = true;
-            lblNombreUsuario.Font = new Font("Segoe UI", 9F);
+            lblNombreUsuario.Font = new Font("Segoe UI", 9F, FontStyle.Regular);
             lblNombreUsuario.Location = new Point(15, 31);
             lblNombreUsuario.Name = "lblNombreUsuario";
             lblNombreUsuario.Size = new Size(142, 20);
@@ -156,13 +154,16 @@ namespace WinFormsApp
             grpListados.Controls.Add(btnVerUsuarios);
             grpListados.Controls.Add(btnVerEspecialidades);
             grpListados.Controls.Add(btnVerDetallesAtencion);
+            grpListados.Controls.Add(btnVerSolicitudesPendientes);
+            grpListados.Controls.Add(btnAprobarSolicitud);
+            grpListados.Controls.Add(btnRechazarSolicitud);
             grpListados.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             grpListados.Location = new Point(20, 205);
             grpListados.Name = "grpListados";
             grpListados.Size = new Size(840, 125);
             grpListados.TabIndex = 2;
             grpListados.TabStop = false;
-            grpListados.Text = "Consultas Rápidas (GET)";
+            grpListados.Text = "Consultas Rápidas (GET) y Solicitudes";
             // 
             // btnVerPacientes
             // 
@@ -216,7 +217,7 @@ namespace WinFormsApp
             btnVerEspecialidades.Name = "btnVerEspecialidades";
             btnVerEspecialidades.Size = new Size(195, 38);
             btnVerEspecialidades.TabIndex = 3;
-            btnVerEspecialidades.Text = "🏥 Especialidades";
+            btnVerEspecialidades.Text = "🩺 Especialidades";
             btnVerEspecialidades.UseVisualStyleBackColor = false;
             btnVerEspecialidades.Click += btnVerEspecialidades_Click;
             // 
@@ -233,6 +234,50 @@ namespace WinFormsApp
             btnVerDetallesAtencion.Text = "🧾 Detalle de Atención";
             btnVerDetallesAtencion.UseVisualStyleBackColor = false;
             btnVerDetallesAtencion.Click += btnVerDetallesAtencion_Click;
+            // 
+            // btnVerSolicitudesPendientes
+            // 
+            btnVerSolicitudesPendientes.BackColor = Color.Indigo;
+            btnVerSolicitudesPendientes.FlatStyle = FlatStyle.Flat;
+            btnVerSolicitudesPendientes.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnVerSolicitudesPendientes.ForeColor = Color.White;
+            btnVerSolicitudesPendientes.Location = new Point(220, 72);
+            btnVerSolicitudesPendientes.Name = "btnVerSolicitudesPendientes";
+            btnVerSolicitudesPendientes.Size = new Size(195, 38);
+            btnVerSolicitudesPendientes.TabIndex = 5;
+            btnVerSolicitudesPendientes.Text = "📥 Solicitudes";
+            btnVerSolicitudesPendientes.UseVisualStyleBackColor = false;
+            btnVerSolicitudesPendientes.Click += btnVerSolicitudesPendientes_Click;
+            // 
+            // btnAprobarSolicitud
+            // 
+            btnAprobarSolicitud.BackColor = Color.ForestGreen;
+            btnAprobarSolicitud.FlatStyle = FlatStyle.Flat;
+            btnAprobarSolicitud.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnAprobarSolicitud.ForeColor = Color.White;
+            btnAprobarSolicitud.Location = new Point(425, 72);
+            btnAprobarSolicitud.Name = "btnAprobarSolicitud";
+            btnAprobarSolicitud.Size = new Size(195, 38);
+            btnAprobarSolicitud.TabIndex = 6;
+            btnAprobarSolicitud.Text = "✅ Aprobar Solicitud";
+            btnAprobarSolicitud.UseVisualStyleBackColor = false;
+            btnAprobarSolicitud.Visible = false;
+            btnAprobarSolicitud.Click += btnAprobarSolicitud_Click;
+            // 
+            // btnRechazarSolicitud
+            // 
+            btnRechazarSolicitud.BackColor = Color.Crimson;
+            btnRechazarSolicitud.FlatStyle = FlatStyle.Flat;
+            btnRechazarSolicitud.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnRechazarSolicitud.ForeColor = Color.White;
+            btnRechazarSolicitud.Location = new Point(630, 72);
+            btnRechazarSolicitud.Name = "btnRechazarSolicitud";
+            btnRechazarSolicitud.Size = new Size(195, 38);
+            btnRechazarSolicitud.TabIndex = 7;
+            btnRechazarSolicitud.Text = "❌ Rechazar";
+            btnRechazarSolicitud.UseVisualStyleBackColor = false;
+            btnRechazarSolicitud.Visible = false;
+            btnRechazarSolicitud.Click += btnRechazarSolicitud_Click;
             // 
             // lblTituloGrilla
             // 
@@ -328,6 +373,9 @@ namespace WinFormsApp
         private Button btnVerUsuarios;
         private Button btnVerEspecialidades;
         private Button btnVerDetallesAtencion;
+        private Button btnVerSolicitudesPendientes;
+        private Button btnAprobarSolicitud;
+        private Button btnRechazarSolicitud;
         private Label lblTituloGrilla;
         private DataGridView dgvResultados;
         private Button btnCerrar;

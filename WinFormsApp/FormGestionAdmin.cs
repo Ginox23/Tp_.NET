@@ -11,6 +11,7 @@ namespace WinFormsApp
     public partial class FormGestionAdmin : Form
     {
         private UsuarioDTO? _usuarioSeleccionado;
+        private List<UsuarioPendienteDTO> _solicitudesPendientes = new();
 
         public FormGestionAdmin()
         {
@@ -20,6 +21,12 @@ namespace WinFormsApp
         private async void FormGestionAdmin_Load(object sender, EventArgs e)
         {
             await CargarUsuariosAsync();
+        }
+
+        private void OcultarBotonesAccionSolicitudes()
+        {
+            btnAprobarSolicitud.Visible = false;
+            btnRechazarSolicitud.Visible = false;
         }
 
         private async void btnBuscar_Click(object sender, EventArgs e)
@@ -60,7 +67,6 @@ namespace WinFormsApp
         private void ActualizarFichaUsuario(UsuarioDTO usuario)
         {
             string estado = usuario.Activo ? "ACTIVO" : "INACTIVO (Baja Lógica)";
-            Color colorEstado = usuario.Activo ? Color.Green : Color.Crimson;
 
             lblInfoUsuario.ForeColor = Color.Black;
             lblInfoUsuario.Text = $"Usuario: {usuario.NombreUsuario}  |  Rol: {usuario.Rol}  |  Estado: {estado}  |  Nombre: {usuario.NombreCompleto}";
@@ -142,28 +148,143 @@ namespace WinFormsApp
 
         private async void btnVerPacientes_Click(object sender, EventArgs e)
         {
+            OcultarBotonesAccionSolicitudes();
             await CargarUsuariosPorRolAsync("PACIENTE");
         }
 
         private async void btnVerMedicosUsuarios_Click(object sender, EventArgs e)
         {
+            OcultarBotonesAccionSolicitudes();
             await CargarUsuariosPorRolAsync("MEDICO");
         }
 
         private async void btnVerUsuarios_Click(object sender, EventArgs e)
         {
+            OcultarBotonesAccionSolicitudes();
             await CargarUsuariosAsync();
         }
 
         private async void btnVerEspecialidades_Click(object sender, EventArgs e)
         {
+            OcultarBotonesAccionSolicitudes();
             await CargarEspecialidadesAsync();
         }
-        private void btnVerDetallesAtencion_Click(object? sender,EventArgs e)
+
+        private void btnVerDetallesAtencion_Click(object? sender, EventArgs e)
         {
             using var form = new FormDetalleAtencion();
             form.ShowDialog(this);
         }
+
+        private async void btnVerSolicitudesPendientes_Click(object sender, EventArgs e)
+        {
+            await CargarSolicitudesPendientesAsync();
+        }
+
+        private async Task CargarSolicitudesPendientesAsync()
+        {
+            lblTituloGrilla.Text = "Cargando solicitudes de registro pendientes...";
+            btnAprobarSolicitud.Visible = false;
+            btnRechazarSolicitud.Visible = false;
+
+            try
+            {
+                var token = ApiClient.SesionActual?.Token;
+                var pendientes = await API.Clients.UsuarioApiClient.GetPendientesAsync(token);
+                _solicitudesPendientes = pendientes.ToList();
+
+                var vista = _solicitudesPendientes.Select(s => new
+                {
+                    ID = s.IdUsuario,
+                    Usuario = s.NombreUsuario,
+                    Rol = s.Rol,
+                    Nombre = s.NombreCompleto,
+                    Identificador = s.Rol.Equals("PACIENTE", StringComparison.OrdinalIgnoreCase)
+                        ? $"DNI: {s.Dni}"
+                        : $"Matrícula: {s.NroMatricula}",
+                    Estado = "Pendiente de Aprobación"
+                }).ToList();
+
+                dgvResultados.DataSource = null;
+                dgvResultados.DataSource = vista;
+                lblTituloGrilla.Text = $"Solicitudes de Registro Pendientes ({vista.Count} encontradas)";
+
+                if (vista.Count > 0)
+                {
+                    btnAprobarSolicitud.Visible = true;
+                    btnRechazarSolicitud.Visible = true;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error al cargar solicitudes: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private async void btnAprobarSolicitud_Click(object sender, EventArgs e)
+        {
+            if (dgvResultados.SelectedRows.Count == 0)
+            {
+                MessageBox.Show("Seleccione una solicitud de la grilla para aprobar.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            string username = dgvResultados.SelectedRows[0].Cells["Usuario"].Value?.ToString() ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(username)) return;
+
+            var confirm = MessageBox.Show($"¿Desea aprobar la solicitud del usuario '{username}'?", "Aprobar Solicitud", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (confirm != DialogResult.Yes) return;
+
+            try
+            {
+                btnAprobarSolicitud.Enabled = false;
+                var token = ApiClient.SesionActual?.Token;
+                await API.Clients.UsuarioApiClient.ActivarAsync(username, token);
+                MessageBox.Show($"¡Usuario '{username}' aprobado y activado con éxito!", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                await CargarSolicitudesPendientesAsync();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error al aprobar solicitud: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                btnAprobarSolicitud.Enabled = true;
+            }
+        }
+
+        private async void btnRechazarSolicitud_Click(object sender, EventArgs e)
+        {
+            if (dgvResultados.SelectedRows.Count == 0)
+            {
+                MessageBox.Show("Seleccione una solicitud de la grilla para rechazar.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            int id = Convert.ToInt32(dgvResultados.SelectedRows[0].Cells["ID"].Value);
+            string username = dgvResultados.SelectedRows[0].Cells["Usuario"].Value?.ToString() ?? string.Empty;
+
+            var confirm = MessageBox.Show($"¿Está seguro de que desea rechazar y eliminar la solicitud de '{username}'?", "Rechazar Solicitud", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+            if (confirm != DialogResult.Yes) return;
+
+            try
+            {
+                btnRechazarSolicitud.Enabled = false;
+                var token = ApiClient.SesionActual?.Token;
+                await API.Clients.UsuarioApiClient.RechazarAsync(id, token);
+                MessageBox.Show($"La solicitud de '{username}' fue rechazada correctamente.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                await CargarSolicitudesPendientesAsync();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error al rechazar solicitud: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                btnRechazarSolicitud.Enabled = true;
+            }
+        }
+
         private async Task CargarUsuariosPorRolAsync(string rol)
         {
             string rolDisplay = rol.ToUpperInvariant();

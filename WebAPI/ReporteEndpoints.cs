@@ -12,68 +12,9 @@ namespace WebAPI
             app.MapGet("/reportes/estadisticas-turnos", async (
                 DateTime? desde,
                 DateTime? hasta,
-                TurnosMedicosContext context) =>
+                ReporteAdoNetRepository reporteRepo) =>
             {
-                var query = context.Atenciones
-                    .Include(a => a.Medico)
-                    .ThenInclude(m => m.Especialidad)
-                    .AsQueryable();
-
-                if (desde.HasValue)
-                {
-                    var fDesde = desde.Value.Date;
-                    query = query.Where(a => a.FechaAtencion >= fDesde);
-                }
-
-                if (hasta.HasValue)
-                {
-                    var fHasta = hasta.Value.Date.AddDays(1).AddTicks(-1);
-                    query = query.Where(a => a.FechaAtencion <= fHasta);
-                }
-
-                var atenciones = await query.ToListAsync();
-                int total = atenciones.Count;
-
-                var dto = new ReporteEstadisticasDTO
-                {
-                    FechaDesde = desde,
-                    FechaHasta = hasta,
-                    TotalTurnos = total,
-                    Confirmados = atenciones.Count(a => a.Estado == EstadoAtencion.CONFIRMADA),
-                    Pendientes = atenciones.Count(a => a.Estado == EstadoAtencion.PENDIENTE),
-                    Cancelados = atenciones.Count(a => a.Estado == EstadoAtencion.CANCELADA),
-                    PorEspecialidad = atenciones
-                        .GroupBy(a => a.Medico?.Especialidad?.NombreEspecialidad ?? "Sin especialidad")
-                        .Select(g => new ConteoItemDTO
-                        {
-                            Etiqueta = g.Key,
-                            Cantidad = g.Count(),
-                            Porcentaje = total > 0 ? Math.Round((double)g.Count() * 100 / total, 1) : 0
-                        })
-                        .OrderByDescending(x => x.Cantidad)
-                        .ToList(),
-                    PorEstado = atenciones
-                        .GroupBy(a => a.Estado.ToString())
-                        .Select(g => new ConteoItemDTO
-                        {
-                            Etiqueta = g.Key,
-                            Cantidad = g.Count(),
-                            Porcentaje = total > 0 ? Math.Round((double)g.Count() * 100 / total, 1) : 0
-                        })
-                        .OrderByDescending(x => x.Cantidad)
-                        .ToList(),
-                    PorMedico = atenciones
-                        .GroupBy(a => $"{a.Medico?.Nombre} {a.Medico?.Apellido}".Trim())
-                        .Select(g => new ConteoItemDTO
-                        {
-                            Etiqueta = string.IsNullOrWhiteSpace(g.Key) ? "Sin médico" : g.Key,
-                            Cantidad = g.Count(),
-                            Porcentaje = total > 0 ? Math.Round((double)g.Count() * 100 / total, 1) : 0
-                        })
-                        .OrderByDescending(x => x.Cantidad)
-                        .ToList()
-                };
-
+                var dto = await reporteRepo.ObtenerEstadisticasTurnosAsync(desde, hasta);
                 return Results.Ok(dto);
             })
             .WithName("GetReporteEstadisticasTurnos")

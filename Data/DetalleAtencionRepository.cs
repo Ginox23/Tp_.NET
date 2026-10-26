@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -34,8 +34,7 @@ namespace Data
         public async Task<IEnumerable<DetalleAtencion>> GetByAtencionAsync(
             int idAtencion)
         {
-            return await context.Set<DetalleAtencion>()
-                .Where(d => d.IdAtencion == idAtencion)
+            return await context.Set<DetalleAtencion>().AsNoTracking().Where(d => d.IdAtencion == idAtencion)
                 .ToListAsync();
         }
 
@@ -59,3 +58,4 @@ namespace Data
         }
     }
 }
+

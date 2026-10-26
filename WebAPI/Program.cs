@@ -97,6 +97,7 @@ builder.Services.AddScoped<IDetalleAtencionService, DetalleAtencionService>();
 builder.Services.AddScoped<IRegistroService, RegistroService>();
 builder.Services.AddScoped<ILoginService, LoginService>();
 builder.Services.AddScoped<IUsuarioService, UsuarioService>();
+builder.Services.AddScoped<ReporteAdoNetRepository>();
 
 builder.Services.AddDbContext<TurnosMedicosContext>();
 

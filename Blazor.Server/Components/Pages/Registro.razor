@@ -10,135 +10,90 @@
 <PageTitle>Registrarse</PageTitle>
 
 <div class="login-page">
-
     <div class="login-card">
-
         <div class="login-header">
-
             <div class="login-icon">
-                🏥
+                👤
             </div>
-
             <h1>Crear cuenta</h1>
-
-            <p>
-                Registrate como paciente
-            </p>
-
+            <p>Registrate como paciente</p>
         </div>
 
-
         <div class="login-form">
-
             <div class="login-field">
-
                 <label>Nombre</label>
-
                 <input class="form-control"
                        @bind="nombre"
                        autocomplete="given-name"
                        placeholder="Ingrese su nombre" />
-
             </div>
 
-
             <div class="login-field">
-
                 <label>Apellido</label>
-
                 <input class="form-control"
                        @bind="apellido"
                        autocomplete="family-name"
                        placeholder="Ingrese su apellido" />
-
             </div>
 
-
             <div class="login-field">
-
                 <label>DNI</label>
-
                 <input class="form-control"
                        @bind="dni"
                        autocomplete="username"
                        inputmode="numeric"
                        placeholder="Ingrese su DNI" />
-
             </div>
 
-
             <div class="login-field">
-
                 <label>Dirección</label>
-
                 <input class="form-control"
                        @bind="direccion"
                        autocomplete="street-address"
                        placeholder="Ingrese su dirección" />
-
             </div>
 
-
             <div class="login-field">
-
                 <label>Teléfono</label>
-
                 <input class="form-control"
                        @bind="telefono"
                        autocomplete="tel"
                        inputmode="numeric"
                        placeholder="Ingrese su teléfono" />
-
             </div>
 
-
             <div class="login-field">
-
                 <label>Email</label>
-
                 <input class="form-control"
                        type="email"
                        @bind="email"
                        autocomplete="email"
                        placeholder="Ingrese su email" />
-
             </div>
 
-
             <div class="login-field">
-
                 <label>Fecha de nacimiento</label>
-
                 <input class="form-control"
                        type="text"
                        @bind="fechaNacimiento"
                        autocomplete="bday"
                        placeholder="dd/MM/yyyy" />
-
             </div>
 
-
             <div class="login-field">
-
                 <label>Contraseña</label>
-
                 <input class="form-control"
                        type="password"
                        @bind="contrasena"
                        autocomplete="new-password"
                        placeholder="Ingrese una contraseña" />
-
             </div>
-
 
             <button class="btn login-button"
                     @onclick="RegistrarPaciente"
                     disabled="@loading">
-
                 @(loading ? "Registrando..." : "Registrarse")
-
             </button>
-
 
             @if (!string.IsNullOrEmpty(errorMessage))
             {
@@ -147,7 +102,6 @@
                 </div>
             }
 
-
             @if (!string.IsNullOrEmpty(successMessage))
             {
                 <div class="alert alert-success login-alert">
@@ -155,26 +109,15 @@
                 </div>
             }
 
-
             <div class="register-link">
-
                 ¿Ya tenés una cuenta?
-
-                <a href="/login">
-                    Iniciá sesión
-                </a>
-
+                <a href="/login">Iniciá sesión</a>
             </div>
-
         </div>
-
     </div>
-
 </div>
 
-
 @code {
-
     private string nombre = string.Empty;
     private string apellido = string.Empty;
     private string dni = string.Empty;
@@ -185,17 +128,14 @@
     private string contrasena = string.Empty;
 
     private bool loading;
-
     private string errorMessage = string.Empty;
     private string successMessage = string.Empty;
-
 
     private async Task RegistrarPaciente()
     {
         try
         {
             loading = true;
-
             errorMessage = string.Empty;
             successMessage = string.Empty;
 
@@ -212,13 +152,13 @@
                 return;
             }
 
-            if (!Regex.IsMatch(nombre.Trim(), @"^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ\s]+$"))
+            if (!Regex.IsMatch(nombre.Trim(), @"^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$"))
             {
                 errorMessage = "El nombre solo puede contener letras.";
                 return;
             }
 
-            if (!Regex.IsMatch(apellido.Trim(), @"^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ\s]+$"))
+            if (!Regex.IsMatch(apellido.Trim(), @"^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$"))
             {
                 errorMessage = "El apellido solo puede contener letras.";
                 return;
@@ -239,7 +179,6 @@
             try
             {
                 var mail = new MailAddress(email.Trim());
-
                 if (mail.Address != email.Trim())
                 {
                     errorMessage = "Ingrese un email válido.";
@@ -252,32 +191,27 @@
                 return;
             }
 
+            var formatos = new[] { "dd/MM/yyyy", "d/M/yyyy", "yyyy-MM-dd" };
             if (!DateTime.TryParseExact(
                     fechaNacimiento.Trim(),
-                    "dd/MM/yyyy",
+                    formatos,
                     System.Globalization.CultureInfo.InvariantCulture,
                     System.Globalization.DateTimeStyles.None,
                     out var fechaNacimientoParsed))
             {
-                errorMessage =
-                    "La fecha de nacimiento debe tener el formato dd/MM/yyyy.";
-
+                errorMessage = "La fecha de nacimiento debe tener el formato dd/MM/yyyy.";
                 return;
             }
 
             if (fechaNacimientoParsed >= DateTime.Today)
             {
-                errorMessage =
-                    "La fecha de nacimiento debe ser anterior a hoy.";
-
+                errorMessage = "La fecha de nacimiento debe ser anterior a hoy.";
                 return;
             }
 
             if (contrasena.Length < 6)
             {
-                errorMessage =
-                    "La contraseña debe tener al menos 6 caracteres.";
-
+                errorMessage = "La contraseña debe tener al menos 6 caracteres.";
                 return;
             }
 
@@ -289,20 +223,14 @@
                 DireccionPaciente = direccion.Trim(),
                 TelefonoPaciente = telefono.Trim(),
                 EmailPaciente = email.Trim(),
-                FechaNacPaciente = fechaNacimiento.Trim(),
+                FechaNacPaciente = fechaNacimientoParsed.ToString("yyyy-MM-dd"),
                 Contrasena = contrasena
             };
 
-
             await PacienteApiClient.CrearAsync(dto);
 
-
-            successMessage =
-                "Registro exitoso. Ya podés iniciar sesión.";
-
-
+            successMessage = "Registro exitoso. Ya podés iniciar sesión.";
             await Task.Delay(1500);
-
             Navigation.NavigateTo("/login");
         }
         catch (Exception ex)

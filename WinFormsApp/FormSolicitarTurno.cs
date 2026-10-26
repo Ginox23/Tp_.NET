@@ -36,12 +36,12 @@ namespace WinFormsApp
                 horarios.Add($"{hora:D2}:45");
             }
             cmbHora.DataSource = horarios;
-            cmbHora.SelectedIndex = -1; // Dejar vacia la selección inicial
+            cmbHora.SelectedIndex = -1; // Dejar vacia la selecciÃ³n inicial
         }
 
         private async Task CargarEspecialidadesAsync()
         {
-            // Desvincular temporalmente para evitar ejecuciones automáticas al asignar el DataSource
+            // Desvincular temporalmente para evitar ejecuciones automÃ¡ticas al asignar el DataSource
             cmbEspecialidades.SelectedIndexChanged -= cmbEspecialidades_SelectedIndexChanged;
 
             var especialidades = await ApiClient.ObtenerEspecialidadesAsync();
@@ -52,7 +52,7 @@ namespace WinFormsApp
                 cmbEspecialidades.ValueMember = "IdEspecialidad";
                 cmbEspecialidades.DataSource = especialidades;
 
-                // Dejar ambos combos vacíos al iniciar
+                // Dejar ambos combos vacÃ­os al iniciar
                 cmbEspecialidades.SelectedIndex = -1;
                 cmbMedicos.DataSource = null;
                 cmbMedicos.SelectedIndex = -1;
@@ -69,7 +69,7 @@ namespace WinFormsApp
 
         private async void cmbEspecialidades_SelectedIndexChanged(object? sender, EventArgs e)
         {
-            // Limpiar siempre el combo de médicos al cambiar de especialidad
+            // Limpiar siempre el combo de mÃ©dicos al cambiar de especialidad
             cmbMedicos.DataSource = null;
 
             if (cmbEspecialidades.SelectedIndex == -1 || cmbEspecialidades.SelectedValue == null)
@@ -96,7 +96,7 @@ namespace WinFormsApp
                     cmbMedicos.ValueMember = "NroMatricula";
                     cmbMedicos.DataSource = medicos;
 
-                    // Forzar a que NO seleccione un médico automáticamente
+                    // Forzar a que NO seleccione un mÃ©dico automÃ¡ticamente
                     cmbMedicos.SelectedIndex = -1;
                 }
             }
@@ -107,23 +107,23 @@ namespace WinFormsApp
             // 1. Validar Especialidad
             if (cmbEspecialidades.SelectedValue == null || cmbEspecialidades.SelectedIndex == -1)
             {
-                MessageBox.Show("Por favor, seleccione una especialidad.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Por favor, seleccione una especialidad.", "ValidaciÃ³n", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            // 2. Obtener y validar la Matrícula del Médico (como string)
+            // 2. Obtener y validar la MatrÃ­cula del MÃ©dico (como string)
             string nroMatricula = cmbMedicos.SelectedValue?.ToString() ?? string.Empty;
 
             if (string.IsNullOrEmpty(nroMatricula) || cmbMedicos.SelectedIndex == -1)
             {
-                MessageBox.Show("Por favor, seleccione un médico.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Por favor, seleccione un mÃ©dico.", "ValidaciÃ³n", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             // 3. Validar Horario
             if (cmbHora.SelectedItem == null || cmbHora.SelectedIndex == -1)
             {
-                MessageBox.Show("Por favor, seleccione un horario.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Por favor, seleccione un horario.", "ValidaciÃ³n", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -150,7 +150,7 @@ namespace WinFormsApp
 
             if (exito)
             {
-                MessageBox.Show(mensaje, "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(mensaje, "Ã‰xito", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 this.Close();
             }
             else

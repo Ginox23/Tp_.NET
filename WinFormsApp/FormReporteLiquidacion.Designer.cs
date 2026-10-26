@@ -6,9 +6,17 @@ namespace WinFormsApp
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing && (components != null))
+            if (disposing)
             {
-                components.Dispose();
+                _fontHeader?.Dispose();
+                _fontSub?.Dispose();
+                _fontTh?.Dispose();
+                _fontTd?.Dispose();
+                _fontTotal?.Dispose();
+                if (components != null)
+                {
+                    components.Dispose();
+                }
             }
             base.Dispose(disposing);
         }

@@ -13,6 +13,11 @@ namespace WinFormsApp
     {
         private ReporteEstadisticasDTO? _reporte;
 
+        // Fuentes a nivel de formulario para evitar recreaciones constantes en GDI+
+        private readonly Font _fontTitulo = new("Segoe UI", 12, FontStyle.Bold);
+        private readonly Font _fontEtiqueta = new("Segoe UI", 9, FontStyle.Regular);
+        private readonly Font _fontAviso = new("Segoe UI", 12, FontStyle.Italic);
+
         private readonly Color[] _coloresTorta = new[]
         {
             Color.FromArgb(78, 115, 223),
@@ -20,7 +25,9 @@ namespace WinFormsApp
             Color.FromArgb(54, 185, 204),
             Color.FromArgb(246, 194, 62),
             Color.FromArgb(231, 74, 59),
-            Color.FromArgb(133, 135, 150)
+            Color.FromArgb(133, 135, 150),
+            Color.FromArgb(111, 66, 193),
+            Color.FromArgb(253, 126, 20)
         };
 
         public FormReporteTurnos()
@@ -101,9 +108,8 @@ namespace WinFormsApp
 
             if (_reporte == null || _reporte.TotalTurnos == 0)
             {
-                using var fontAviso = new Font("Segoe UI", 12, FontStyle.Italic);
                 g.DrawString("No hay datos de turnos en el período seleccionado para graficar.",
-                    fontAviso, Brushes.Gray, new PointF(20, 20));
+                    _fontAviso, Brushes.Gray, new PointF(20, 20));
                 return;
             }
 
@@ -111,10 +117,7 @@ namespace WinFormsApp
             int h = pnlGrafico.ClientSize.Height;
 
             // --- GRÁFICO DE TORTA (POR ESPECIALIDAD) ---
-            using var fontTitulo = new Font("Segoe UI", 12, FontStyle.Bold);
-            using var fontEtiqueta = new Font("Segoe UI", 9, FontStyle.Regular);
-
-            g.DrawString("Distribución por Especialidad", fontTitulo, Brushes.Black, new PointF(20, 10));
+            g.DrawString("Distribución por Especialidad", _fontTitulo, Brushes.Black, new PointF(20, 10));
 
             int diametro = Math.Min(h - 60, 240);
             if (diametro > 60)
@@ -122,8 +125,9 @@ namespace WinFormsApp
                 Rectangle rectTorta = new Rectangle(40, 45, diametro, diametro);
                 float startAngle = 0f;
 
-                int leyendaX = rectTorta.Right + 40;
-                int leyendaY = 50;
+                int baseLeyendaX = rectTorta.Right + 35;
+                int leyendaY = 45;
+                int maxPorColumna = Math.Max(5, (h - 70) / 28);
 
                 for (int i = 0; i < _reporte.PorEspecialidad.Count; i++)
                 {
@@ -136,14 +140,18 @@ namespace WinFormsApp
                     g.FillPie(brush, rectTorta, startAngle, sweepAngle);
                     g.DrawPie(Pens.White, rectTorta, startAngle, sweepAngle);
 
-                    // Leyenda a la derecha
-                    int currentLeyendaY = leyendaY + (i * 28);
-                    if (currentLeyendaY + 20 < h)
+                    // Distribución en columnas para evitar cortes si hay muchas especialidades
+                    int columna = i / maxPorColumna;
+                    int fila = i % maxPorColumna;
+                    int currentLeyendaX = baseLeyendaX + (columna * 260);
+                    int currentLeyendaY = leyendaY + (fila * 28);
+
+                    if (currentLeyendaX + 220 <= w && currentLeyendaY + 20 <= h)
                     {
-                        g.FillRectangle(brush, leyendaX, currentLeyendaY, 16, 16);
-                        g.DrawRectangle(Pens.Black, leyendaX, currentLeyendaY, 16, 16);
+                        g.FillRectangle(brush, currentLeyendaX, currentLeyendaY, 16, 16);
+                        g.DrawRectangle(Pens.Black, currentLeyendaX, currentLeyendaY, 16, 16);
                         string textoLeyenda = $"{item.Etiqueta}: {item.Cantidad} turnos ({item.Porcentaje}%)";
-                        g.DrawString(textoLeyenda, fontEtiqueta, Brushes.Black, new PointF(leyendaX + 26, currentLeyendaY));
+                        g.DrawString(textoLeyenda, _fontEtiqueta, Brushes.Black, new PointF(currentLeyendaX + 24, currentLeyendaY));
                     }
 
                     startAngle += sweepAngle;

@@ -239,7 +239,7 @@ namespace Data
                 // Obtiene la cadena de conexión llamada "DefaultConnection"
                 // definida dentro de appsettings.json.
                 string connectionString =
-                    configuration.GetConnectionString("DefaultConnection");
+                    configuration.GetConnectionString("DefaultConnection") ?? "";
 
                 // Le indica a Entity Framework Core que utilizará SQL Server
                 // con la cadena de conexión obtenida anteriormente.

@@ -1,8 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Printing;
+using System.IO;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using DTOs;
@@ -132,80 +135,186 @@ namespace WinFormsApp
                 return;
             }
 
-            // Diálogo de opción para el usuario
-            var respuesta = MessageBox.Show(
-                "¿Desea abrir la Vista Previa antes de imprimir?\n\n" +
-                "• Haga clic en 'Sí' para Vista Previa.\n" +
-                "• Haga clic en 'No' para Imprimir / Guardar como PDF directamente.",
-                "Imprimir / Generar PDF",
-                MessageBoxButtons.YesNoCancel,
-                MessageBoxIcon.Question);
-
-            if (respuesta == DialogResult.Cancel) return;
-
             try
             {
-                using var printDoc = new PrintDocument();
-                printDoc.PrintPage += PrintDocument_PrintPage;
+                string html = GenerarHtmlReporte();
+                string tempFile = Path.Combine(Path.GetTempPath(), $"Reporte_Liquidacion_{DateTime.Now:yyyyMMdd_HHmmss}.html");
+                File.WriteAllText(tempFile, html, Encoding.UTF8);
 
-                if (respuesta == DialogResult.Yes)
+                var psi = new ProcessStartInfo
                 {
-                    using var preview = new PrintPreviewDialog
-                    {
-                        Document = printDoc,
-                        Width = 950,
-                        Height = 700,
-                        StartPosition = FormStartPosition.CenterParent
-                    };
-                    preview.ShowDialog(this);
-                }
-                else
-                {
-                    using var printDlg = new PrintDialog
-                    {
-                        Document = printDoc,
-                        UseEXDialog = true,
-                        AllowSomePages = false,
-                        AllowSelection = false
-                    };
-
-                    if (printDlg.ShowDialog(this) == DialogResult.OK)
-                    {
-                        printDoc.Print();
-                    }
-                }
+                    FileName = tempFile,
+                    UseShellExecute = true
+                };
+                Process.Start(psi);
             }
             catch (Exception ex)
             {
-                // Fallback directo a PrintDialog si el visor de Windows tiene conflictos
-                DialogResult fallback = MessageBox.Show(
-                    "Ocurrió un problema con el visor: " + ex.Message + "\n\n¿Desea enviar a imprimir o Guardar como PDF directamente mediante el diálogo de Windows?",
-                    "Aviso de Impresión",
-                    MessageBoxButtons.YesNo,
-                    MessageBoxIcon.Warning);
-
-                if (fallback == DialogResult.Yes)
+                // Fallback directo a diálogo de impresión en caso de conflicto con el navegador
+                try
                 {
-                    try
+                    using var fallbackDoc = new PrintDocument();
+                    fallbackDoc.PrintPage += PrintDocument_PrintPage;
+                    using var printDlg = new PrintDialog
                     {
-                        using var fallbackDoc = new PrintDocument();
-                        fallbackDoc.PrintPage += PrintDocument_PrintPage;
-                        using var printDlg = new PrintDialog
-                        {
-                            Document = fallbackDoc,
-                            UseEXDialog = true
-                        };
-                        if (printDlg.ShowDialog(this) == DialogResult.OK)
-                        {
-                            fallbackDoc.Print();
-                        }
-                    }
-                    catch (Exception exDirect)
+                        Document = fallbackDoc,
+                        UseEXDialog = true
+                    };
+                    if (printDlg.ShowDialog(this) == DialogResult.OK)
                     {
-                        MessageBox.Show("Error al imprimir: " + exDirect.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        fallbackDoc.Print();
                     }
                 }
+                catch (Exception)
+                {
+                    MessageBox.Show("Error al generar el reporte para imprimir: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
             }
+        }
+
+        private string GenerarHtmlReporte()
+        {
+            if (_reporte == null) return string.Empty;
+
+            var atencionesValidas = _reporte.Atenciones.Where(a => a.Detalles.Count > 0).ToList();
+            string profesionalNombre = _reporte.MedicoNombre ?? cmbMedicos.Text;
+            if (string.IsNullOrWhiteSpace(profesionalNombre) || profesionalNombre.StartsWith("--"))
+            {
+                profesionalNombre = "Todos los profesionales";
+            }
+
+            var sb = new StringBuilder();
+            sb.AppendLine("<!DOCTYPE html>");
+            sb.AppendLine("<html lang=\"es\">");
+            sb.AppendLine("<head>");
+            sb.AppendLine("    <meta charset=\"utf-8\" />");
+            sb.AppendLine("    <title>Liquidación Oficial de Prestaciones y Atenciones Médicas</title>");
+            sb.AppendLine("    <style>");
+            sb.AppendLine("        * { box-sizing: border-box; }");
+            sb.AppendLine("        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 24px; color: #212529; background-color: #fff; line-height: 1.4; }");
+            sb.AppendLine("        .header { text-align: center; border-bottom: 1px solid #dee2e6; padding-bottom: 16px; margin-bottom: 24px; }");
+            sb.AppendLine("        .header h3 { margin: 0 0 6px 0; font-size: 20px; font-weight: 700; color: #212529; }");
+            sb.AppendLine("        .header h5 { margin: 0 0 8px 0; font-size: 15px; font-weight: 600; color: #495057; }");
+            sb.AppendLine("        .header p { margin: 0; font-size: 13px; color: #6c757d; }");
+            sb.AppendLine("        .header p strong { color: #212529; }");
+            sb.AppendLine("        .kpi-row { display: flex; flex-direction: row; gap: 16px; margin-bottom: 24px; }");
+            sb.AppendLine("        .kpi-card { flex: 1; padding: 14px 18px; border: 1px solid #dee2e6; border-radius: 6px; background-color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }");
+            sb.AppendLine("        .kpi-primary { border-left: 5px solid #0d6efd; }");
+            sb.AppendLine("        .kpi-info { border-left: 5px solid #0dcaf0; }");
+            sb.AppendLine("        .kpi-success { border-left: 5px solid #198754; }");
+            sb.AppendLine("        .kpi-title { font-size: 11px; text-transform: uppercase; font-weight: 700; color: #6c757d; margin-bottom: 4px; }");
+            sb.AppendLine("        .kpi-value { font-size: 24px; font-weight: 800; }");
+            sb.AppendLine("        .text-primary { color: #0d6efd; }");
+            sb.AppendLine("        .text-info { color: #0aa2c0; }");
+            sb.AppendLine("        .text-success { color: #198754; }");
+            sb.AppendLine("        .card-table { border: 1px solid #dee2e6; border-radius: 6px; overflow: hidden; margin-bottom: 20px; }");
+            sb.AppendLine("        .card-header { background-color: #212529; color: #fff; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; }");
+            sb.AppendLine("        .card-header h5 { margin: 0; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }");
+            sb.AppendLine("        .badge-count { background-color: #0d6efd; color: #fff; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; }");
+            sb.AppendLine("        table { width: 100%; border-collapse: collapse; font-size: 13px; }");
+            sb.AppendLine("        th { background-color: #f8f9fa; color: #495057; font-weight: 700; padding: 10px 12px; border-bottom: 2px solid #dee2e6; text-align: left; }");
+            sb.AppendLine("        td { padding: 10px 12px; border-bottom: 1px solid #dee2e6; vertical-align: top; }");
+            sb.AppendLine("        .badge { display: inline-block; padding: 4px 8px; font-size: 11px; font-weight: 700; border-radius: 4px; text-align: center; }");
+            sb.AppendLine("        .badge-success { background-color: #198754; color: #fff; }");
+            sb.AppendLine("        .badge-danger { background-color: #dc3545; color: #fff; }");
+            sb.AppendLine("        .badge-warning { background-color: #ffc107; color: #000; }");
+            sb.AppendLine("        .prestaciones-list { list-style: none; padding: 0; margin: 0; font-size: 12px; }");
+            sb.AppendLine("        .prestacion-item { display: flex; justify-content: space-between; border-bottom: 1px dotted #dee2e6; padding: 3px 0; }");
+            sb.AppendLine("        .prestacion-item:last-child { border-bottom: none; }");
+            sb.AppendLine("        .subtotal { text-align: right; font-weight: 700; font-size: 14px; color: #0d6efd; white-space: nowrap; }");
+            sb.AppendLine("        .tfoot-row { background-color: #cfe2ff; color: #084298; font-weight: 800; font-size: 14px; }");
+            sb.AppendLine("        .tfoot-row td { padding: 14px 12px; }");
+            sb.AppendLine("        .tfoot-total { text-align: right; color: #198754; font-size: 18px; font-weight: 800; white-space: nowrap; }");
+            sb.AppendLine("        @media print {");
+            sb.AppendLine("            @page { margin: 1cm; size: auto; }");
+            sb.AppendLine("            body { padding: 0; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }");
+            sb.AppendLine("            .kpi-row { display: flex !important; flex-direction: row !important; }");
+            sb.AppendLine("            .kpi-card { border: 1px solid #ddd !important; }");
+            sb.AppendLine("            .card-header { background-color: #212529 !important; color: #fff !important; }");
+            sb.AppendLine("            .tfoot-row { background-color: #cfe2ff !important; color: #084298 !important; }");
+            sb.AppendLine("        }");
+            sb.AppendLine("    </style>");
+            sb.AppendLine("</head>");
+            sb.AppendLine("<body>");
+            sb.AppendLine("    <div class=\"header\">");
+            sb.AppendLine("        <h3>🏥 Centro de Salud - Sistema de Gestión Médica</h3>");
+            sb.AppendLine("        <h5>Liquidación Oficial de Prestaciones y Atenciones Médicas</h5>");
+            sb.AppendLine($"        <p>Profesional: <strong>{profesionalNombre}</strong> | Período: {dtpDesde.Value:dd/MM/yyyy} al {dtpHasta.Value:dd/MM/yyyy} | Emisión: {DateTime.Now:dd/MM/yyyy HH:mm}</p>");
+            sb.AppendLine("    </div>");
+            sb.AppendLine("    <div class=\"kpi-row\">");
+            sb.AppendLine("        <div class=\"kpi-card kpi-primary\">");
+            sb.AppendLine("            <div class=\"kpi-title\">Atenciones Registradas</div>");
+            sb.AppendLine($"            <div class=\"kpi-value text-primary\">{_reporte.TotalAtenciones}</div>");
+            sb.AppendLine("        </div>");
+            sb.AppendLine("        <div class=\"kpi-card kpi-info\">");
+            sb.AppendLine("            <div class=\"kpi-title\">Prestaciones Realizadas</div>");
+            sb.AppendLine($"            <div class=\"kpi-value text-info\">{_reporte.TotalPrestaciones}</div>");
+            sb.AppendLine("        </div>");
+            sb.AppendLine("        <div class=\"kpi-card kpi-success\">");
+            sb.AppendLine("            <div class=\"kpi-title\">Total Facturado Liquidado</div>");
+            sb.AppendLine($"            <div class=\"kpi-value text-success\">{_reporte.MontoTotalFacturado:C2}</div>");
+            sb.AppendLine("        </div>");
+            sb.AppendLine("    </div>");
+            sb.AppendLine("    <div class=\"card-table\">");
+            sb.AppendLine("        <div class=\"card-header\">");
+            sb.AppendLine("            <h5>📄 Detalle de Atenciones y Prestaciones Facturadas</h5>");
+            sb.AppendLine($"            <span class=\"badge-count\">{atencionesValidas.Count} atenciones</span>");
+            sb.AppendLine("        </div>");
+            sb.AppendLine("        <table>");
+            sb.AppendLine("            <thead>");
+            sb.AppendLine("                <tr>");
+            sb.AppendLine("                    <th style=\"width: 14%;\">Fecha / Hora</th>");
+            sb.AppendLine("                    <th style=\"width: 20%;\">Médico</th>");
+            sb.AppendLine("                    <th style=\"width: 18%;\">Paciente / DNI</th>");
+            sb.AppendLine("                    <th style=\"width: 12%;\">Estado</th>");
+            sb.AppendLine("                    <th style=\"width: 23%;\">Desglose de Prestaciones (`DetalleAtencion`)</th>");
+            sb.AppendLine("                    <th style=\"width: 13%; text-align: right;\">Subtotal Atención</th>");
+            sb.AppendLine("                </tr>");
+            sb.AppendLine("            </thead>");
+            sb.AppendLine("            <tbody>");
+
+            foreach (var at in atencionesValidas)
+            {
+                string badgeClass = at.Estado.Equals("CONFIRMADA", StringComparison.OrdinalIgnoreCase) ? "badge-success" :
+                                    at.Estado.Equals("CANCELADA", StringComparison.OrdinalIgnoreCase) ? "badge-danger" : "badge-warning";
+
+                sb.AppendLine("                <tr>");
+                sb.AppendLine($"                    <td><strong>{at.FechaAtencion:dd/MM/yyyy}</strong><br/><small style=\"color:#6c757d;\">{at.HoraAtencion} hs</small></td>");
+                sb.AppendLine($"                    <td><strong>{at.MedicoNombre}</strong><br/><small style=\"color:#6c757d;\">Mat: {at.NroMatricula} ({at.Especialidad})</small></td>");
+                sb.AppendLine($"                    <td><strong>{at.PacienteNombre}</strong><br/><small style=\"color:#6c757d;\">DNI: {at.PacienteDni}</small></td>");
+                sb.AppendLine($"                    <td><span class=\"badge {badgeClass}\">{at.Estado}</span></td>");
+                sb.AppendLine("                    <td>");
+                sb.AppendLine("                        <ul class=\"prestaciones-list\">");
+                foreach (var d in at.Detalles)
+                {
+                    sb.AppendLine($"                            <li class=\"prestacion-item\"><span>• {d.Descripcion} (x{d.Cantidad})</span><span style=\"font-weight:700;\">{d.Subtotal:C2}</span></li>");
+                }
+                sb.AppendLine("                        </ul>");
+                sb.AppendLine("                    </td>");
+                sb.AppendLine($"                    <td class=\"subtotal\">{at.TotalAtencion:C2}</td>");
+                sb.AppendLine("                </tr>");
+            }
+
+            sb.AppendLine("            </tbody>");
+            sb.AppendLine("            <tfoot>");
+            sb.AppendLine("                <tr class=\"tfoot-row\">");
+            sb.AppendLine("                    <td colspan=\"5\" style=\"text-align: right; text-transform: uppercase;\">TOTAL GENERAL FACTURADO:</td>");
+            sb.AppendLine($"                    <td class=\"tfoot-total\">{_reporte.MontoTotalFacturado:C2}</td>");
+            sb.AppendLine("                </tr>");
+            sb.AppendLine("            </tfoot>");
+            sb.AppendLine("        </table>");
+            sb.AppendLine("    </div>");
+            sb.AppendLine("    <script>");
+            sb.AppendLine("        window.addEventListener('load', function() {");
+            sb.AppendLine("            setTimeout(function() {");
+            sb.AppendLine("                window.print();");
+            sb.AppendLine("            }, 250);");
+            sb.AppendLine("        });");
+            sb.AppendLine("    </script>");
+            sb.AppendLine("</body>");
+            sb.AppendLine("</html>");
+
+            return sb.ToString();
         }
 
         private void PrintDocument_PrintPage(object sender, PrintPageEventArgs e)

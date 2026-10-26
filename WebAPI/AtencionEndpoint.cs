@@ -12,6 +12,7 @@ namespace WebAPI
             app.MapGet("/atenciones/paciente/{IdPaciente}", async (int IdPaciente, TurnosMedicosContext context) =>
             {
                 var atenciones = await context.Atenciones
+                    .AsNoTracking()
                     .Include(a => a.Paciente)
                     .Include(a => a.Medico)
                     .Where(a => a.IdPaciente == IdPaciente)
@@ -81,6 +82,7 @@ namespace WebAPI
             app.MapGet("/atenciones/medico/{nroMatricula}", async (string nroMatricula, TurnosMedicosContext context) =>
             {
                 var atenciones = await context.Atenciones
+                    .AsNoTracking()
                     .Include(a => a.Paciente)
                     .Include(a => a.Medico)
                     .Where(a => a.Medico.NroMatricula == nroMatricula)
@@ -110,6 +112,7 @@ namespace WebAPI
             app.MapGet("/atenciones", async (TurnosMedicosContext context) =>
             {
                 var atenciones = await context.Atenciones
+                    .AsNoTracking()
                     .Include(a => a.Paciente)
                     .Include(a => a.Medico)
                     .OrderBy(a => a.FechaAtencion)

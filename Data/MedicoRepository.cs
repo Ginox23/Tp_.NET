@@ -1,4 +1,4 @@
-﻿using Domain.Model;
+using Domain.Model;
 using Microsoft.EntityFrameworkCore;
 
 namespace Data
@@ -11,7 +11,6 @@ namespace Data
         {
             this.context = context;
         }
-
 
         public async Task AddAsync(Medico medico)
         {
@@ -38,7 +37,7 @@ namespace Data
 
         public async Task<IEnumerable<Medico>> GetAllAsync()
         {
-            return await context.Medicos.Include(m => m.Especialidad).OrderBy(m => m.Apellido).ToListAsync();
+            return await context.Medicos.AsNoTracking().Include(m => m.Especialidad).OrderBy(m => m.Apellido).ToListAsync();
         }
 
         public async Task<bool> UpdateAsync(Medico medico)
@@ -49,8 +48,11 @@ namespace Data
                 existing.SetNombreMedico(medico.NombreMedico);
                 existing.SetApellidoMedico(medico.ApellidoMedico);
                 existing.SetTelefonoMedico(medico.TelefonoMedico);
-                existing.SetIdEspecialidad(medico.Especialidad.IdEspecialidad);
-                existing.SetEspecialidad(medico.Especialidad);
+                existing.SetIdEspecialidad(medico.IdEspecialidad);
+                if (medico.Especialidad != null)
+                {
+                    existing.SetEspecialidad(medico.Especialidad);
+                }
 
                 await context.SaveChangesAsync();
                 return true; 
@@ -72,13 +74,12 @@ namespace Data
         {
             string searchTerm = criteria.Texto.ToLower();
 
-            return await context.Medicos.Include(m => m.Especialidad).Where(m =>
-                m.NombreMedico.ToLower().Contains(searchTerm) ||
-                m.ApellidoMedico.ToLower().Contains(searchTerm) ||
+            return await context.Medicos.AsNoTracking().Include(m => m.Especialidad).Where(m =>
+                m.Nombre.ToLower().Contains(searchTerm) ||
+                m.Apellido.ToLower().Contains(searchTerm) ||
                 m.NroMatricula.ToLower().Contains(searchTerm) ||
-                m.Especialidad.NombreEspecialidad.ToLower().Contains(searchTerm)
-            ).OrderBy(m => m.ApellidoMedico).ThenBy(m => m.NombreMedico).ToListAsync();
-
+                (m.Especialidad != null && m.Especialidad.NombreEspecialidad.ToLower().Contains(searchTerm))
+            ).OrderBy(m => m.Apellido).ThenBy(m => m.Nombre).ToListAsync();
         }
     }
 }
