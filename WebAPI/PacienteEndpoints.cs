@@ -19,6 +19,7 @@ namespace WebAPI
                 return Results.Ok(dto);
             })
             .WithName("GetPaciente")
+            .RequireAuthorization()
             .Produces<PacienteDTO>(StatusCodes.Status200OK)
             .Produces(StatusCodes.Status404NotFound)
             .WithOpenApi();
@@ -30,6 +31,7 @@ namespace WebAPI
                 return Results.Ok(dtos);
             })
             .WithName("GetAllPacientes")
+            .RequireAuthorization(policy => policy.RequireRole("ADMIN", "MEDICO"))
             .Produces<List<PacienteDTO>>(StatusCodes.Status200OK)
             .WithOpenApi();
 
@@ -45,6 +47,7 @@ namespace WebAPI
                 }
             })
             .WithName("AddPaciente")
+            .RequireAuthorization(policy => policy.RequireRole("ADMIN"))
             .Produces<PacienteDTO>(StatusCodes.Status201Created)
             .Produces(StatusCodes.Status400BadRequest)
             .WithOpenApi();
@@ -67,6 +70,8 @@ namespace WebAPI
                 }
             })
             .WithName("UpdatePaciente")
+            .RequireAuthorization(policy => policy.RequireRole("ADMIN"))
+            .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status404NotFound)
             .Produces(StatusCodes.Status400BadRequest)
             .WithOpenApi();
@@ -83,6 +88,7 @@ namespace WebAPI
                 return Results.NoContent();
             })
             .WithName("DeletePaciente")
+            .RequireAuthorization(policy => policy.RequireRole("ADMIN"))
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status404NotFound)
             .WithOpenApi();
@@ -101,6 +107,7 @@ namespace WebAPI
                 }
             })
             .WithName("GetPacientesByCriteria")
+            .RequireAuthorization(policy => policy.RequireRole("ADMIN", "MEDICO"))
             .WithOpenApi();
         }
     }

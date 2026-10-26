@@ -3,32 +3,22 @@
 @inject NavigationManager Navigation
 
 <div class="top-row ps-3 navbar navbar-dark nav-header">
-
     <div class="container-fluid">
-
         <a class="navbar-brand" href="@(Session.EstaLogueado ? "inicio" : "")">
             <span class="brand-icon">🏥</span>
-            <span>Turnos Médicos</span>
+            <span class="fw-bold">Turnos Médicos</span>
         </a>
-
     </div>
-
 </div>
 
-<input type="checkbox"
-       title="Navigation menu"
-       class="navbar-toggler" />
+<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
 
-<div class="nav-scrollable"
-     onclick="document.querySelector('.navbar-toggler').click()">
-
+<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
     <nav class="flex-column">
-
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="@(Session.EstaLogueado ? "inicio" : "")" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu"
-                      aria-hidden="true"></span>
-                Inicio
+                <span class="nav-icon">🏠</span>
+                <span>Inicio</span>
             </NavLink>
         </div>
 
@@ -36,41 +26,57 @@
         {
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="gestion-admin">
-                    <span class="bi bi-gear-fill-nav-menu"
-                          aria-hidden="true"></span>
-                    Gestión Admin
-                </NavLink>
-            </div>
-
-            <div class="nav-item px-3">
-                <NavLink class="nav-link" href="cargar-medico">
-                    <span class="bi bi-plus-square-fill-nav-menu"
-                          aria-hidden="true"></span>
-                    Cargar Médico
-                </NavLink>
-            </div>
-
-            <div class="nav-item px-3">
-                <NavLink class="nav-link" href="cargar-especialidad">
-                    <span class="bi bi-plus-square-fill-nav-menu"
-                          aria-hidden="true"></span>
-                    Cargar Especialidad
-                </NavLink>
-            </div>
-
-            <div class="nav-item px-3">
-                <NavLink class="nav-link" href="turnos-medico">
-                    <span class="bi bi-calendar-check-fill-nav-menu"
-                          aria-hidden="true"></span>
-                    Ver todos los turnos
+                    <span class="nav-icon">⚙️</span>
+                    <span>Usuarios y Bajas</span>
                 </NavLink>
             </div>
 
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="solicitudes-usuarios">
-                    <span class="bi bi-person-check-fill-nav-menu"
-                          aria-hidden="true"></span>
-                    Solicitudes de registro
+                    <span class="nav-icon">👤</span>
+                    <span>Solicitudes Pendientes</span>
+                </NavLink>
+            </div>
+
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="cargar-especialidad">
+                    <span class="nav-icon">🩺</span>
+                    <span>Especialidades (CRUD)</span>
+                </NavLink>
+            </div>
+
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="cargar-medico">
+                    <span class="nav-icon">👨‍⚕️</span>
+                    <span>Médicos (CRUD)</span>
+                </NavLink>
+            </div>
+
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="gestion-pacientes">
+                    <span class="nav-icon">👥</span>
+                    <span>Pacientes (CRUD)</span>
+                </NavLink>
+            </div>
+
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="turnos-medico">
+                    <span class="nav-icon">📋</span>
+                    <span>Turnos y Prestaciones</span>
+                </NavLink>
+            </div>
+
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="reporte-estadisticas">
+                    <span class="nav-icon">📊</span>
+                    <span>Reporte 1: Gráficos</span>
+                </NavLink>
+            </div>
+
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="reporte-liquidacion">
+                    <span class="nav-icon">📑</span>
+                    <span>Reporte 2: Liquidación</span>
                 </NavLink>
             </div>
         }
@@ -79,9 +85,15 @@
         {
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="turnos-medico">
-                    <span class="bi bi-calendar-check-fill-nav-menu"
-                          aria-hidden="true"></span>
-                    Mis turnos
+                    <span class="nav-icon">🩺</span>
+                    <span>Mis Turnos y Prestaciones</span>
+                </NavLink>
+            </div>
+
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="reporte-liquidacion">
+                    <span class="nav-icon">📑</span>
+                    <span>Reporte de Liquidación</span>
                 </NavLink>
             </div>
         }
@@ -90,42 +102,37 @@
         {
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="crear-turno">
-                    <span class="bi bi-calendar-plus-fill-nav-menu"
-                          aria-hidden="true"></span>
-                    Solicitar turno
+                    <span class="nav-icon">📅</span>
+                    <span>Solicitar turno</span>
                 </NavLink>
             </div>
 
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="turnos-paciente">
-                    <span class="bi bi-calendar-check-fill-nav-menu"
-                          aria-hidden="true"></span>
-                    Mis turnos
+                    <span class="nav-icon">📋</span>
+                    <span>Mis turnos</span>
                 </NavLink>
             </div>
         }
 
         @if (Session.EstaLogueado)
         {
-            <div class="nav-item px-3">
-                <button class="nav-link btn btn-link logout-button"
-                        @onclick="Logout">
+            <div class="user-session-info px-3 py-2 mt-3 mx-3 rounded">
+                <div class="user-name">👤 @(Session.Usuario?.NombreCompleto ?? Session.Usuario?.NombreUsuario)</div>
+                <div class="user-role">@Session.Usuario?.Rol @(!string.IsNullOrWhiteSpace(Session.Usuario?.IdentificadorEspecifico) ? $"• {Session.Usuario.IdentificadorEspecifico}" : "")</div>
+            </div>
 
-                    <span class="bi bi-box-arrow-right"
-                          aria-hidden="true"></span>
-
-                    Cerrar sesión
-
+            <div class="nav-item px-3 mt-2 mb-3">
+                <button class="btn-logout" @onclick="Logout">
+                    <span>🚪</span>
+                    <span>Cerrar sesión</span>
                 </button>
             </div>
         }
-
     </nav>
-
 </div>
 
 @code {
-
     protected override void OnInitialized()
     {
         Session.OnChange += StateHasChanged;

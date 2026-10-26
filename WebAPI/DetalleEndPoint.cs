@@ -1,4 +1,4 @@
-﻿using Application.Services;
+using Application.Services;
 using DTOs;
 using Microsoft.AspNetCore.Mvc;
 
@@ -6,8 +6,7 @@ namespace WebAPI
 {
     public static class DetalleAtencionEndPoints
     {
-        public static void MapDetalleAtencionEndpoints(
-            this WebApplication app)
+        public static void MapDetalleAtencionEndpoints(this WebApplication app)
         {
             app.MapPost(
                 "/atenciones/{idAtencion}/detalles",
@@ -34,11 +33,9 @@ namespace WebAPI
                         });
                     }
                 })
-                .RequireAuthorization(policy =>
-                    policy.RequireRole("ADMIN"))
+                .RequireAuthorization(policy => policy.RequireRole("ADMIN", "MEDICO"))
                 .WithName("AgregarDetalleAtencion")
                 .WithOpenApi();
-
 
             app.MapGet(
                 "/atenciones/{idAtencion}/detalles",
@@ -62,11 +59,9 @@ namespace WebAPI
                         });
                     }
                 })
-                .RequireAuthorization(policy =>
-                    policy.RequireRole("ADMIN"))
+                .RequireAuthorization(policy => policy.RequireRole("ADMIN", "MEDICO"))
                 .WithName("ObtenerDetallesAtencion")
                 .WithOpenApi();
-
 
             app.MapGet(
                 "/detalles/{idDetalleAtencion}",
@@ -87,11 +82,9 @@ namespace WebAPI
 
                     return Results.Ok(detalle);
                 })
-                .RequireAuthorization(policy =>
-                    policy.RequireRole("ADMIN"))
+                .RequireAuthorization(policy => policy.RequireRole("ADMIN", "MEDICO"))
                 .WithName("ObtenerDetalleAtencion")
                 .WithOpenApi();
-
 
             app.MapPut(
                 "/detalles/{idDetalleAtencion}",
@@ -110,8 +103,7 @@ namespace WebAPI
 
                         return Results.Ok(new
                         {
-                            mensaje =
-                                "El detalle fue actualizado correctamente."
+                            mensaje = "El detalle fue actualizado correctamente."
                         });
                     }
                     catch (ArgumentException ex)
@@ -122,11 +114,9 @@ namespace WebAPI
                         });
                     }
                 })
-                .RequireAuthorization(policy =>
-                    policy.RequireRole("ADMIN"))
+                .RequireAuthorization(policy => policy.RequireRole("ADMIN", "MEDICO"))
                 .WithName("ActualizarDetalleAtencion")
                 .WithOpenApi();
-
 
             app.MapDelete(
                 "/detalles/{idDetalleAtencion}",
@@ -136,13 +126,11 @@ namespace WebAPI
                 {
                     try
                     {
-                        await service.DeleteAsync(
-                            idDetalleAtencion);
+                        await service.DeleteAsync(idDetalleAtencion);
 
                         return Results.Ok(new
                         {
-                            mensaje =
-                                "El detalle fue eliminado correctamente."
+                            mensaje = "El detalle fue eliminado correctamente."
                         });
                     }
                     catch (ArgumentException ex)
@@ -153,8 +141,7 @@ namespace WebAPI
                         });
                     }
                 })
-                .RequireAuthorization(policy =>
-                    policy.RequireRole("ADMIN"))
+                .RequireAuthorization(policy => policy.RequireRole("ADMIN", "MEDICO"))
                 .WithName("EliminarDetalleAtencion")
                 .WithOpenApi();
         }

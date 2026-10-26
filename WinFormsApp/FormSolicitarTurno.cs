@@ -67,7 +67,7 @@ namespace WinFormsApp
             cmbEspecialidades.SelectedIndexChanged += cmbEspecialidades_SelectedIndexChanged;
         }
 
-        private async void cmbEspecialidades_SelectedIndexChanged(object sender, EventArgs e)
+        private async void cmbEspecialidades_SelectedIndexChanged(object? sender, EventArgs e)
         {
             // Limpiar siempre el combo de médicos al cambiar de especialidad
             cmbMedicos.DataSource = null;

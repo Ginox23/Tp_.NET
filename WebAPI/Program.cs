@@ -1,9 +1,10 @@
-﻿using WebAPI;
+using WebAPI;
 using Application.Services;
 using Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -42,21 +43,51 @@ builder.Services.AddAuthorization();
 
 // Add services to the container.
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "Turnos Médicos API",
+        Version = "v1",
+        Description = "API REST del Sistema de Gestión de Turnos Médicos con autenticación JWT."
+    });
 
-// Add Dependency Injection (Pacientes)
+    c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "Bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "Ingrese el token JWT obtenido del login en formato: Bearer {token}"
+    });
+
+    c.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                }
+            },
+            Array.Empty<string>()
+        }
+    });
+});
+
+// Inyección de dependencias
 builder.Services.AddScoped<IPacienteRepository, PacienteRepository>();
 builder.Services.AddScoped<IPacienteService, PacienteService>();
 
-// Add Dependency Injection (M�dicos)
 builder.Services.AddScoped<IMedicoRepository, MedicoRepository>();
 builder.Services.AddScoped<IMedicoService, MedicoService>();
 
-// Add Dependency Injection (Especialidades - si corresponde)
 builder.Services.AddScoped<IEspecialidadRepository, EspecialidadRepository>();
 builder.Services.AddScoped<IEspecialidadService, EspecialidadService>();
 
-// Add Dependency Injection (Atenciones)
 builder.Services.AddScoped<IAtencionRepository, AtencionRepository>();
 builder.Services.AddScoped<IAtencionService, AtencionService>();
 
@@ -65,15 +96,13 @@ builder.Services.AddScoped<IDetalleAtencionService, DetalleAtencionService>();
 
 builder.Services.AddScoped<IRegistroService, RegistroService>();
 builder.Services.AddScoped<ILoginService, LoginService>();
-
 builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 
-// Registra TurnosMedicosContext en la aplicaci�n para que ASP.NET Core pueda crear y utilizar el contexto de Entity Framework Core.
 builder.Services.AddDbContext<TurnosMedicosContext>();
 
 var app = builder.Build();
 
-// Ejecuci�n del Data Seeding al arrancar la WebAPI
+// Data Seeding al arrancar
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
@@ -85,19 +114,15 @@ using (var scope = app.Services.CreateScope())
     catch (Exception ex)
     {
         var logger = services.GetRequiredService<ILogger<Program>>();
-        logger.LogError(ex, "Ocurri� un error al poblar la base de datos.");
+        logger.LogError(ex, "Ocurrió un error al poblar la base de datos.");
     }
 }
 
 app.UseSwagger();
 app.UseSwaggerUI();
+
 app.UseAuthentication();
 app.UseAuthorization();
-
-//if (!app.Environment.IsDevelopment())
-//{
-//    app.UseHttpsRedirection();
-//}
 
 // Map endpoints
 app.MapPacienteEndpoints();
@@ -108,5 +133,6 @@ app.MapUsuarioEndpoints();
 app.MapAtencionEndpoints();
 app.MapRegistroEndpoints();
 app.MapDetalleAtencionEndpoints();
+app.MapReporteEndpoints();
 
 app.Run();

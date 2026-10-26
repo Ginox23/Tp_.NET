@@ -24,6 +24,23 @@ namespace API.Clients
             return dtos ?? new List<EspecialidadDTO>();
         }
 
+        public static async Task<EspecialidadDTO?> GetByIdAsync(int id, string? token = null)
+        {
+            using var client = CreateHttpClient(token);
+            var response = await client.GetAsync($"especialidades/{id}");
+
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+                return null;
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var error = await response.Content.ReadAsStringAsync();
+                throw new Exception($"Error al obtener la especialidad {id}: {error}");
+            }
+
+            return await response.Content.ReadFromJsonAsync<EspecialidadDTO>();
+        }
+
         public static async Task<EspecialidadDTO> AddAsync(CreateEspecialidadDTO dto, string? token = null)
         {
             using var client = CreateHttpClient(token);
@@ -47,6 +64,34 @@ namespace API.Clients
 
             return await response.Content.ReadFromJsonAsync<EspecialidadDTO>()
                 ?? throw new Exception("La API no devolvió la especialidad creada.");
+        }
+
+        public static async Task<bool> UpdateAsync(int id, EspecialidadDTO dto, string? token = null)
+        {
+            using var client = CreateHttpClient(token);
+            var response = await client.PutAsJsonAsync($"especialidades/{id}", dto);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var error = await response.Content.ReadAsStringAsync();
+                throw new Exception($"Error al actualizar la especialidad: {error}");
+            }
+
+            return true;
+        }
+
+        public static async Task<bool> DeleteAsync(int id, string? token = null)
+        {
+            using var client = CreateHttpClient(token);
+            var response = await client.DeleteAsync($"especialidades/{id}");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var error = await response.Content.ReadAsStringAsync();
+                throw new Exception($"Error al eliminar la especialidad: {error}");
+            }
+
+            return true;
         }
     }
 }

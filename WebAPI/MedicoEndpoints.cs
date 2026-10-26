@@ -1,4 +1,4 @@
-﻿using Application.Services;
+using Application.Services;
 using DTOs;
 
 namespace WebAPI
@@ -45,6 +45,7 @@ namespace WebAPI
                 }
             })
             .WithName("AddMedico")
+            .RequireAuthorization(policy => policy.RequireRole("ADMIN"))
             .Produces<MedicoDTO>(StatusCodes.Status201Created)
             .Produces(StatusCodes.Status400BadRequest)
             .WithOpenApi();
@@ -53,7 +54,6 @@ namespace WebAPI
             {
                 try
                 {
-                
                     dto.NroMatricula = nroMatricula;
 
                     var found = await medicoService.UpdateAsync(dto);
@@ -70,6 +70,7 @@ namespace WebAPI
                 }
             })
             .WithName("UpdateMedico")
+            .RequireAuthorization(policy => policy.RequireRole("ADMIN"))
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status404NotFound)
             .Produces(StatusCodes.Status400BadRequest)
@@ -87,6 +88,7 @@ namespace WebAPI
                 return Results.NoContent();
             })
             .WithName("DeleteMedico")
+            .RequireAuthorization(policy => policy.RequireRole("ADMIN"))
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status404NotFound)
             .WithOpenApi();

@@ -1,0 +1,342 @@
+@page "/gestion-pacientes"
+
+@using API.Clients
+@using DTOs
+@using Blazor.Server.Services
+
+@inject UserSessionService Session
+@inject NavigationManager Navigation
+
+<PageTitle>Gestión de Pacientes</PageTitle>
+
+@if (!Session.EstaLogueado)
+{
+    <div class="alert alert-danger m-4">
+        Debe iniciar sesión para acceder a esta sección.
+    </div>
+}
+else if (!Session.EsAdministrador)
+{
+    <div class="alert alert-danger m-4">
+        No tiene permisos de administrador para acceder a esta sección.
+    </div>
+}
+else
+{
+    <div class="container-fluid py-4">
+        <div class="row">
+            <!-- Formulario de Alta / Modificación -->
+            <div class="col-lg-4 mb-4">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-primary text-white py-3">
+                        <h5 class="mb-0">
+                            @(modoEdicion ? "✏️ Modificar Paciente" : "➕ Registrar Nuevo Paciente")
+                        </h5>
+                    </div>
+                    <div class="card-body p-3">
+                        @if (!string.IsNullOrEmpty(mensajeExito))
+                        {
+                            <div class="alert alert-success alert-dismissible fade show">
+                                @mensajeExito
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrEmpty(mensajeError))
+                        {
+                            <div class="alert alert-danger alert-dismissible fade show">
+                                @mensajeError
+                            </div>
+                        }
+
+                        <div class="mb-2">
+                            <label class="form-label fw-bold">DNI *</label>
+                            <input class="form-control" @bind="dni" placeholder="Ej: 12345678" disabled="@modoEdicion" />
+                        </div>
+
+                        <div class="row g-2 mb-2">
+                            <div class="col">
+                                <label class="form-label fw-bold">Nombre *</label>
+                                <input class="form-control" @bind="nombre" placeholder="Nombre" />
+                            </div>
+                            <div class="col">
+                                <label class="form-label fw-bold">Apellido *</label>
+                                <input class="form-control" @bind="apellido" placeholder="Apellido" />
+                            </div>
+                        </div>
+
+                        <div class="mb-2">
+                            <label class="form-label fw-bold">Email *</label>
+                            <input type="email" class="form-control" @bind="email" placeholder="correo@ejemplo.com" />
+                        </div>
+
+                        <div class="mb-2">
+                            <label class="form-label fw-bold">Teléfono *</label>
+                            <input class="form-control" @bind="telefono" placeholder="Ej: 3415554321" />
+                        </div>
+
+                        <div class="mb-2">
+                            <label class="form-label fw-bold">Dirección *</label>
+                            <input class="form-control" @bind="direccion" placeholder="Ej: Av. Corrientes 1234" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Fecha de Nacimiento *</label>
+                            <input type="date" class="form-control" @bind="fechaNacimiento" />
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-primary flex-grow-1" @onclick="GuardarPaciente" disabled="@guardando">
+                                @(guardando ? "Guardando..." : (modoEdicion ? "Guardar Cambios" : "Registrar Paciente"))
+                            </button>
+                            @if (modoEdicion)
+                            {
+                                <button class="btn btn-outline-secondary" @onclick="CancelarEdicion">
+                                    Cancelar
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grilla Listado de Pacientes -->
+            <div class="col-lg-8">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+                        <h5 class="mb-0">👥 Padrón de Pacientes</h5>
+                        <div class="d-flex gap-2 align-items-center">
+                            <input class="form-control form-control-sm" style="width: 220px;" placeholder="Buscar por DNI o Apellido..." @bind="filtroTexto" @bind:event="oninput" />
+                            <span class="badge bg-primary fs-6">@PacientesFiltrados.Count</span>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        @if (cargando)
+                        {
+                            <div class="text-center py-5">
+                                <div class="spinner-border text-primary" role="status"></div>
+                                <p class="mt-2 text-muted">Cargando pacientes...</p>
+                            </div>
+                        }
+                        else if (PacientesFiltrados.Count == 0)
+                        {
+                            <div class="p-4 text-center text-muted">
+                                No se encontraron pacientes registrados con ese criterio.
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-hover table-striped align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>DNI</th>
+                                            <th>Paciente</th>
+                                            <th>Email</th>
+                                            <th>Teléfono</th>
+                                            <th>Dirección</th>
+                                            <th class="text-center" style="width: 130px;">Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var p in PacientesFiltrados)
+                                        {
+                                            <tr>
+                                                <td class="fw-bold">@p.DniPaciente</td>
+                                                <td>@p.NombrePaciente @p.ApellidoPaciente</td>
+                                                <td><small>@p.EmailPaciente</small></td>
+                                                <td>@p.TelefonoPaciente</td>
+                                                <td><small>@p.DireccionPaciente</small></td>
+                                                <td class="text-center">
+                                                    <div class="btn-group btn-group-sm">
+                                                        <button class="btn btn-outline-primary" title="Editar" @onclick="() => IniciarEdicion(p)">
+                                                            ✏️
+                                                        </button>
+                                                        <button class="btn btn-outline-danger" title="Eliminar" @onclick="() => EliminarPaciente(p.IdPaciente)">
+                                                            🗑️
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<PacienteDTO> pacientes = new();
+    private int idPacienteEdicion = 0;
+    private string dni = string.Empty;
+    private string nombre = string.Empty;
+    private string apellido = string.Empty;
+    private string email = string.Empty;
+    private string telefono = string.Empty;
+    private string direccion = string.Empty;
+    private DateTime fechaNacimiento = new DateTime(1990, 1, 1);
+    private string fechaAlta = string.Empty;
+    private string filtroTexto = string.Empty;
+
+    private bool modoEdicion = false;
+    private bool guardando = false;
+    private bool cargando = true;
+
+    private string? mensajeExito;
+    private string? mensajeError;
+
+    private List<PacienteDTO> PacientesFiltrados => string.IsNullOrWhiteSpace(filtroTexto)
+        ? pacientes
+        : pacientes.Where(p =>
+            (p.DniPaciente ?? "").Contains(filtroTexto, StringComparison.OrdinalIgnoreCase) ||
+            (p.NombrePaciente ?? "").Contains(filtroTexto, StringComparison.OrdinalIgnoreCase) ||
+            (p.ApellidoPaciente ?? "").Contains(filtroTexto, StringComparison.OrdinalIgnoreCase) ||
+            (p.EmailPaciente ?? "").Contains(filtroTexto, StringComparison.OrdinalIgnoreCase)
+        ).ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarPacientes();
+    }
+
+    private async Task CargarPacientes()
+    {
+        cargando = true;
+        try
+        {
+            var res = await PacienteApiClient.GetAllAsync(Session.Usuario?.Token);
+            pacientes = res.ToList();
+        }
+        catch (Exception ex)
+        {
+            mensajeError = "Error al cargar pacientes: " + ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private void IniciarEdicion(PacienteDTO p)
+    {
+        modoEdicion = true;
+        idPacienteEdicion = p.IdPaciente;
+        dni = p.DniPaciente;
+        nombre = p.NombrePaciente;
+        apellido = p.ApellidoPaciente;
+        email = p.EmailPaciente;
+        telefono = p.TelefonoPaciente;
+        direccion = p.DireccionPaciente;
+        if (DateTime.TryParse(p.FechaNacPaciente, out var fn))
+            fechaNacimiento = fn;
+        fechaAlta = p.FechaAltaPaciente;
+        mensajeExito = null;
+        mensajeError = null;
+    }
+
+    private void CancelarEdicion()
+    {
+        modoEdicion = false;
+        idPacienteEdicion = 0;
+        dni = string.Empty;
+        nombre = string.Empty;
+        apellido = string.Empty;
+        email = string.Empty;
+        telefono = string.Empty;
+        direccion = string.Empty;
+        fechaNacimiento = new DateTime(1990, 1, 1);
+        mensajeExito = null;
+        mensajeError = null;
+    }
+
+    private async Task GuardarPaciente()
+    {
+        mensajeExito = null;
+        mensajeError = null;
+
+        if (string.IsNullOrWhiteSpace(dni) || string.IsNullOrWhiteSpace(nombre) || string.IsNullOrWhiteSpace(apellido))
+        {
+            mensajeError = "Complete DNI, nombre y apellido.";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(telefono))
+        {
+            mensajeError = "Complete email y teléfono.";
+            return;
+        }
+
+        try
+        {
+            guardando = true;
+
+            if (modoEdicion)
+            {
+                var dto = new PacienteDTO
+                {
+                    IdPaciente = idPacienteEdicion,
+                    DniPaciente = dni.Trim(),
+                    NombrePaciente = nombre.Trim(),
+                    ApellidoPaciente = apellido.Trim(),
+                    EmailPaciente = email.Trim(),
+                    TelefonoPaciente = telefono.Trim(),
+                    DireccionPaciente = direccion.Trim(),
+                    FechaNacPaciente = fechaNacimiento.ToString("yyyy-MM-dd"),
+                    FechaAltaPaciente = string.IsNullOrWhiteSpace(fechaAlta) ? DateTime.Now.ToString("yyyy-MM-dd") : fechaAlta
+                };
+
+                await PacienteApiClient.UpdateAsync(dto, Session.Usuario?.Token);
+                mensajeExito = "¡Paciente actualizado con éxito!";
+            }
+            else
+            {
+                var dto = new PacienteCreacionDTO
+                {
+                    DniPaciente = dni.Trim(),
+                    NombrePaciente = nombre.Trim(),
+                    ApellidoPaciente = apellido.Trim(),
+                    EmailPaciente = email.Trim(),
+                    TelefonoPaciente = telefono.Trim(),
+                    DireccionPaciente = direccion.Trim(),
+                    FechaNacPaciente = fechaNacimiento.ToString("yyyy-MM-dd"),
+                    Contrasena = "123456"
+                };
+
+                await PacienteApiClient.CrearAsync(dto, Session.Usuario?.Token);
+                mensajeExito = "¡Paciente creado con éxito! (Contraseña inicial: 123456)";
+            }
+
+            CancelarEdicion();
+            await CargarPacientes();
+        }
+        catch (Exception ex)
+        {
+            mensajeError = ex.Message;
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+
+    private async Task EliminarPaciente(int id)
+    {
+        mensajeExito = null;
+        mensajeError = null;
+
+        try
+        {
+            await PacienteApiClient.DeleteAsync(id, Session.Usuario?.Token);
+            mensajeExito = "Paciente eliminado correctamente.";
+            await CargarPacientes();
+        }
+        catch (Exception ex)
+        {
+            mensajeError = "No se pudo eliminar el paciente: " + ex.Message;
+        }
+    }
+}

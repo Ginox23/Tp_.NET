@@ -53,12 +53,13 @@ namespace WebAPI
                 }
             })
             .WithName("AddEspecialidad")
+            .RequireAuthorization(policy => policy.RequireRole("ADMIN"))
             .Produces<EspecialidadDTO>(StatusCodes.Status201Created)
             .Produces(StatusCodes.Status400BadRequest)
             .WithOpenApi();
 
             // PUT
-            app.MapPut("/especialidades/{id}", async (int id,EspecialidadDTO dto, IEspecialidadService especialidadService) =>
+            app.MapPut("/especialidades/{id}", async (int id, EspecialidadDTO dto, IEspecialidadService especialidadService) =>
             {
                 dto.IdEspecialidad = id;
                 try
@@ -78,6 +79,7 @@ namespace WebAPI
                 }
             })
             .WithName("UpdateEspecialidad")
+            .RequireAuthorization(policy => policy.RequireRole("ADMIN"))
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status404NotFound)
             .Produces(StatusCodes.Status400BadRequest)
@@ -96,6 +98,7 @@ namespace WebAPI
                 return Results.NoContent();
             })
             .WithName("DeleteEspecialidad")
+            .RequireAuthorization(policy => policy.RequireRole("ADMIN"))
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status404NotFound)
             .WithOpenApi();

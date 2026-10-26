@@ -1,97 +1,166 @@
 @page "/cargar-medico"
+@page "/gestion-medicos"
 
 @using API.Clients
 @using DTOs
 @using Blazor.Server.Services
-@using System.Text.RegularExpressions
 
 @inject UserSessionService Session
 @inject NavigationManager Navigation
 
-<PageTitle>Cargar Médico</PageTitle>
+<PageTitle>Gestión de Médicos</PageTitle>
 
 @if (!Session.EstaLogueado)
 {
-    <div class="alert alert-danger">
+    <div class="alert alert-danger m-4">
         Debe iniciar sesión para acceder a esta sección.
     </div>
 }
 else if (!Session.EsAdministrador)
 {
-    <div class="alert alert-danger">
+    <div class="alert alert-danger m-4">
         No tiene permisos de administrador para acceder a esta sección.
     </div>
 }
 else
 {
-    <div class="container mt-4" style="max-width: 600px;">
-        <div class="card shadow-sm">
-            <div class="card-header bg-primary text-white">
-                <h4 class="mb-0">👨‍⚕️ Cargar Nuevo Médico</h4>
-            </div>
-            <div class="card-body p-4">
-                @if (!string.IsNullOrEmpty(mensajeExito))
-                {
-                    <div class="alert alert-success">
-                        @mensajeExito
+    <div class="container-fluid py-4">
+        <div class="row">
+            <!-- Formulario de Alta / Modificación -->
+            <div class="col-lg-4 mb-4">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-primary text-white py-3">
+                        <h5 class="mb-0">
+                            @(modoEdicion ? "✏️ Modificar Médico" : "➕ Cargar Nuevo Médico")
+                        </h5>
                     </div>
-                }
+                    <div class="card-body p-3">
+                        @if (!string.IsNullOrEmpty(mensajeExito))
+                        {
+                            <div class="alert alert-success alert-dismissible fade show">
+                                @mensajeExito
+                            </div>
+                        }
 
-                @if (!string.IsNullOrEmpty(mensajeError))
-                {
-                    <div class="alert alert-danger">
-                        @mensajeError
-                    </div>
-                }
+                        @if (!string.IsNullOrEmpty(mensajeError))
+                        {
+                            <div class="alert alert-danger alert-dismissible fade show">
+                                @mensajeError
+                            </div>
+                        }
 
-                <div class="mb-3">
-                    <label class="form-label fw-bold">Nombre *</label>
-                    <input class="form-control" @bind="nombre" placeholder="Ingrese nombre del médico" />
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label fw-bold">Apellido *</label>
-                    <input class="form-control" @bind="apellido" placeholder="Ingrese apellido del médico" />
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label fw-bold">Matrícula (formato MAT-XXXX) *</label>
-                    <input class="form-control" @bind="matricula" placeholder="Ej: MAT-1234" maxlength="8" />
-                    <small class="text-muted">
-                        La matrícula será utilizada como nombre de usuario y contraseña inicial del médico.
-                    </small>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label fw-bold">Teléfono *</label>
-                    <input class="form-control" @bind="telefono" placeholder="Ej: 1122334455" />
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label fw-bold">Especialidad *</label>
-                    @if (cargandoEspecialidades)
-                    {
-                        <p class="text-muted">Cargando especialidades...</p>
-                    }
-                    else
-                    {
-                        <select class="form-select" @bind="idEspecialidadSeleccionada">
-                            <option value="0">-- Seleccione una especialidad --</option>
-                            @foreach (var esp in especialidades)
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Nro. de Matrícula *</label>
+                            <input class="form-control" @bind="nroMatricula" placeholder="Ej: MAT-5432" disabled="@modoEdicion" />
+                            @if (modoEdicion)
                             {
-                                <option value="@esp.IdEspecialidad">@esp.NombreEspecialidad</option>
+                                <small class="text-muted">La matrícula identifica al profesional y no se puede modificar.</small>
                             }
-                        </select>
-                    }
-                </div>
+                        </div>
 
-                <div class="d-flex justify-content-between mt-4">
-                    <a href="/gestion-admin" class="btn btn-outline-secondary">
-                        Volver a Gestión
-                    </a>
-                    <button class="btn btn-primary" @onclick="GuardarMedico" disabled="@guardando">
-                        @(guardando ? "Guardando..." : "Guardar Médico")
-                    </button>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Nombre *</label>
+                            <input class="form-control" @bind="nombre" placeholder="Ej: Roberto" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Apellido *</label>
+                            <input class="form-control" @bind="apellido" placeholder="Ej: Gómez" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Teléfono *</label>
+                            <input class="form-control" @bind="telefono" placeholder="Ej: 3415551234" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Especialidad *</label>
+                            <select class="form-select" @bind="idEspecialidad">
+                                <option value="0">-- Seleccione una especialidad --</option>
+                                @foreach (var esp in especialidades)
+                                {
+                                    <option value="@esp.IdEspecialidad">@esp.NombreEspecialidad</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-primary flex-grow-1" @onclick="GuardarMedico" disabled="@guardando">
+                                @(guardando ? "Guardando..." : (modoEdicion ? "Guardar Cambios" : "Registrar Médico"))
+                            </button>
+                            @if (modoEdicion)
+                            {
+                                <button class="btn btn-outline-secondary" @onclick="CancelarEdicion">
+                                    Cancelar
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grilla Listado de Médicos -->
+            <div class="col-lg-8">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+                        <h5 class="mb-0">👨‍⚕️ Plantel Médico</h5>
+                        <div class="d-flex gap-2 align-items-center">
+                            <input class="form-control form-control-sm" style="width: 200px;" placeholder="Filtrar por nombre o esp..." @bind="filtroTexto" @bind:event="oninput" />
+                            <span class="badge bg-primary fs-6">@MedicosFiltrados.Count</span>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        @if (cargando)
+                        {
+                            <div class="text-center py-5">
+                                <div class="spinner-border text-primary" role="status"></div>
+                                <p class="mt-2 text-muted">Cargando médicos...</p>
+                            </div>
+                        }
+                        else if (MedicosFiltrados.Count == 0)
+                        {
+                            <div class="p-4 text-center text-muted">
+                                No se encontraron médicos registrados con ese criterio.
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-hover table-striped align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Matrícula</th>
+                                            <th>Médico</th>
+                                            <th>Especialidad</th>
+                                            <th>Teléfono</th>
+                                            <th class="text-center" style="width: 140px;">Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var m in MedicosFiltrados)
+                                        {
+                                            <tr>
+                                                <td class="fw-bold">@m.NroMatricula</td>
+                                                <td>@m.NombreMedico @m.ApellidoMedico</td>
+                                                <td><span class="badge bg-info text-dark">@m.NombreEspecialidad</span></td>
+                                                <td>@m.TelefonoMedico</td>
+                                                <td class="text-center">
+                                                    <div class="btn-group btn-group-sm">
+                                                        <button class="btn btn-outline-primary" title="Editar" @onclick="() => IniciarEdicion(m)">
+                                                            ✏️
+                                                        </button>
+                                                        <button class="btn btn-outline-danger" title="Eliminar" @onclick="() => EliminarMedico(m.NroMatricula)">
+                                                            🗑️
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
                 </div>
             </div>
         </div>
@@ -99,45 +168,79 @@ else
 }
 
 @code {
+    private List<MedicoDTO> medicos = new();
+    private List<EspecialidadDTO> especialidades = new();
+    private string nroMatricula = string.Empty;
     private string nombre = string.Empty;
     private string apellido = string.Empty;
-    private string matricula = string.Empty;
     private string telefono = string.Empty;
-    private int idEspecialidadSeleccionada = 0;
+    private int idEspecialidad = 0;
+    private string filtroTexto = string.Empty;
 
-    private List<EspecialidadDTO> especialidades = new();
-    private bool cargandoEspecialidades = true;
+    private bool modoEdicion = false;
     private bool guardando = false;
+    private bool cargando = true;
 
     private string? mensajeExito;
     private string? mensajeError;
 
+    private List<MedicoDTO> MedicosFiltrados => string.IsNullOrWhiteSpace(filtroTexto)
+        ? medicos
+        : medicos.Where(m =>
+            (m.NombreMedico ?? "").Contains(filtroTexto, StringComparison.OrdinalIgnoreCase) ||
+            (m.ApellidoMedico ?? "").Contains(filtroTexto, StringComparison.OrdinalIgnoreCase) ||
+            (m.NroMatricula ?? "").Contains(filtroTexto, StringComparison.OrdinalIgnoreCase) ||
+            (m.NombreEspecialidad ?? "").Contains(filtroTexto, StringComparison.OrdinalIgnoreCase)
+        ).ToList();
+
     protected override async Task OnInitializedAsync()
     {
-        if (!Session.EstaLogueado || !Session.EsAdministrador)
-        {
-            return;
-        }
-
-        await CargarEspecialidades();
+        await CargarDatos();
     }
 
-    private async Task CargarEspecialidades()
+    private async Task CargarDatos()
     {
+        cargando = true;
         try
         {
-            cargandoEspecialidades = true;
-            var dtos = await EspecialidadApiClient.GetAllAsync(Session.Usuario?.Token);
-            especialidades = dtos.OrderBy(e => e.NombreEspecialidad).ToList();
+            var resEsp = await EspecialidadApiClient.GetAllAsync(Session.Usuario?.Token);
+            especialidades = resEsp.ToList();
+
+            var resMed = await MedicoApiClient.GetAllAsync(Session.Usuario?.Token);
+            medicos = resMed.ToList();
         }
         catch (Exception ex)
         {
-            mensajeError = $"Error al cargar especialidades: {ex.Message}";
+            mensajeError = "Error al cargar datos: " + ex.Message;
         }
         finally
         {
-            cargandoEspecialidades = false;
+            cargando = false;
         }
+    }
+
+    private void IniciarEdicion(MedicoDTO m)
+    {
+        modoEdicion = true;
+        nroMatricula = m.NroMatricula;
+        nombre = m.NombreMedico;
+        apellido = m.ApellidoMedico;
+        telefono = m.TelefonoMedico;
+        idEspecialidad = m.IdEspecialidad;
+        mensajeExito = null;
+        mensajeError = null;
+    }
+
+    private void CancelarEdicion()
+    {
+        modoEdicion = false;
+        nroMatricula = string.Empty;
+        nombre = string.Empty;
+        apellido = string.Empty;
+        telefono = string.Empty;
+        idEspecialidad = 0;
+        mensajeExito = null;
+        mensajeError = null;
     }
 
     private async Task GuardarMedico()
@@ -145,24 +248,27 @@ else
         mensajeExito = null;
         mensajeError = null;
 
-        if (string.IsNullOrWhiteSpace(nombre) ||
-            string.IsNullOrWhiteSpace(apellido) ||
-            string.IsNullOrWhiteSpace(matricula) ||
-            string.IsNullOrWhiteSpace(telefono))
+        if (string.IsNullOrWhiteSpace(nroMatricula))
         {
-            mensajeError = "Por favor, complete todos los campos de texto.";
+            mensajeError = "Ingrese el número de matrícula.";
             return;
         }
 
-        if (!Regex.IsMatch(matricula.Trim(), @"^MAT-\d{4}$"))
+        if (string.IsNullOrWhiteSpace(nombre) || string.IsNullOrWhiteSpace(apellido))
         {
-            mensajeError = "La matrícula debe tener formato MAT-XXXX (ej: MAT-1234).";
+            mensajeError = "Ingrese nombre y apellido del médico.";
             return;
         }
 
-        if (idEspecialidadSeleccionada <= 0)
+        if (string.IsNullOrWhiteSpace(telefono))
         {
-            mensajeError = "Debe seleccionar una especialidad.";
+            mensajeError = "Ingrese un teléfono de contacto.";
+            return;
+        }
+
+        if (idEspecialidad <= 0)
+        {
+            mensajeError = "Seleccione una especialidad.";
             return;
         }
 
@@ -170,23 +276,40 @@ else
         {
             guardando = true;
 
-            var dto = new CreateMedicoDTO
+            var esp = especialidades.FirstOrDefault(e => e.IdEspecialidad == idEspecialidad);
+
+            if (modoEdicion)
             {
-                NombreMedico = nombre.Trim(),
-                ApellidoMedico = apellido.Trim(),
-                NroMatricula = matricula.Trim(),
-                TelefonoMedico = telefono.Trim(),
-                IdEspecialidad = idEspecialidadSeleccionada
-            };
+                var dto = new MedicoDTO
+                {
+                    NroMatricula = nroMatricula.Trim(),
+                    NombreMedico = nombre.Trim(),
+                    ApellidoMedico = apellido.Trim(),
+                    TelefonoMedico = telefono.Trim(),
+                    IdEspecialidad = idEspecialidad,
+                    Especialidad = esp
+                };
 
-            await MedicoApiClient.AddAsync(dto, Session.Usuario?.Token);
+                await MedicoApiClient.UpdateAsync(nroMatricula, dto, Session.Usuario?.Token);
+                mensajeExito = "¡Médico actualizado con éxito!";
+            }
+            else
+            {
+                var dto = new CreateMedicoDTO
+                {
+                    NroMatricula = nroMatricula.Trim(),
+                    NombreMedico = nombre.Trim(),
+                    ApellidoMedico = apellido.Trim(),
+                    TelefonoMedico = telefono.Trim(),
+                    IdEspecialidad = idEspecialidad
+                };
 
-            mensajeExito = "¡Médico creado con éxito!";
-            nombre = string.Empty;
-            apellido = string.Empty;
-            matricula = string.Empty;
-            telefono = string.Empty;
-            idEspecialidadSeleccionada = 0;
+                await MedicoApiClient.AddAsync(dto, Session.Usuario?.Token);
+                mensajeExito = "¡Médico registrado con éxito! (Usuario y clave inicial: matrícula)";
+            }
+
+            CancelarEdicion();
+            await CargarDatos();
         }
         catch (Exception ex)
         {
@@ -195,6 +318,23 @@ else
         finally
         {
             guardando = false;
+        }
+    }
+
+    private async Task EliminarMedico(string matricula)
+    {
+        mensajeExito = null;
+        mensajeError = null;
+
+        try
+        {
+            await MedicoApiClient.DeleteAsync(matricula, Session.Usuario?.Token);
+            mensajeExito = "Médico eliminado correctamente.";
+            await CargarDatos();
+        }
+        catch (Exception ex)
+        {
+            mensajeError = "No se pudo eliminar el médico (puede tener turnos o atenciones asociadas): " + ex.Message;
         }
     }
 }

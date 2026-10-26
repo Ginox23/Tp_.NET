@@ -166,23 +166,18 @@
             loading = true;
             errorMessage = string.Empty;
 
-            var pacientesResult = await PacienteApiClient.GetAllAsync();
-
-            var paciente = pacientesResult.FirstOrDefault(
-                p => p.DniPaciente == Session.Usuario!.IdentificadorEspecifico);
-
-            if (paciente == null)
+            if (Session.Usuario == null)
             {
-                errorMessage = "No se pudo identificar al paciente logueado.";
+                errorMessage = "No se pudo identificar al usuario en sesión.";
                 return;
             }
 
-            idPaciente = paciente.IdPaciente;
+            idPaciente = Session.Usuario.IdUsuario;
 
             var espResult = await EspecialidadApiClient.GetAllAsync(Session.Usuario?.Token);
             especialidades = espResult.OrderBy(e => e.NombreEspecialidad).ToList();
 
-            var medicosResult = await MedicoApiClient.GetAllAsync();
+            var medicosResult = await MedicoApiClient.GetAllAsync(Session.Usuario?.Token);
             todosMedicos = medicosResult.ToList();
             medicosFiltrados = todosMedicos;
         }

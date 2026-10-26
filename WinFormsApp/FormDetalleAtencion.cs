@@ -1,4 +1,4 @@
-﻿using API.Clients;
+using API.Clients;
 using DTOs;
 using System;
 using System.Collections.Generic;
@@ -11,10 +11,12 @@ namespace WinFormsApp
     {
         private List<TurnoDTO> atenciones = new List<TurnoDTO>();
         private List<DetalleAtencionDTO> detallesActuales = new List<DetalleAtencionDTO>();
+        private int? _idAtencionInicial;
 
-        public FormDetalleAtencion()
+        public FormDetalleAtencion(int? idAtencionInicial = null)
         {
             InitializeComponent();
+            _idAtencionInicial = idAtencionInicial;
 
             Load += FormDetalleAtencion_Load;
             cmbAtenciones.SelectedIndexChanged += CmbAtenciones_SelectedIndexChanged;
@@ -35,7 +37,8 @@ namespace WinFormsApp
         {
             try
             {
-                var token = ApiClient.SesionActual?.Token;
+                var sesion = ApiClient.SesionActual;
+                var token = sesion?.Token;
 
                 if (string.IsNullOrWhiteSpace(token))
                 {
@@ -49,8 +52,17 @@ namespace WinFormsApp
                     return;
                 }
 
-                var resultado =
-                    await AtencionApiClient.GetAllAsync(token);
+                IEnumerable<TurnoDTO> resultado;
+
+                if (sesion != null && sesion.Rol.Equals("ADMIN", StringComparison.OrdinalIgnoreCase))
+                {
+                    resultado = await AtencionApiClient.GetAllAsync(token);
+                }
+                else
+                {
+                    string matricula = sesion?.IdentificadorEspecifico ?? string.Empty;
+                    resultado = await AtencionApiClient.GetByMedicoAsync(matricula, token);
+                }
 
                 atenciones = resultado.ToList();
 
@@ -60,7 +72,11 @@ namespace WinFormsApp
                 cmbAtenciones.DisplayMember = "IdAtencion";
                 cmbAtenciones.ValueMember = "IdAtencion";
 
-                if (atenciones.Count > 0)
+                if (_idAtencionInicial.HasValue && atenciones.Any(a => a.IdAtencion == _idAtencionInicial.Value))
+                {
+                    cmbAtenciones.SelectedValue = _idAtencionInicial.Value;
+                }
+                else if (atenciones.Count > 0)
                 {
                     cmbAtenciones.SelectedIndex = 0;
                 }
@@ -178,14 +194,14 @@ namespace WinFormsApp
             }
         }
 
-
         private void BtnCerrar_Click(
             object? sender,
             EventArgs e)
         {
             Close();
         }
-        private async void BtnAgregar_Click(object? sender,EventArgs e)
+
+        private async void BtnAgregar_Click(object? sender, EventArgs e)
         {
             if (cmbAtenciones.SelectedItem is not TurnoDTO atencion)
             {
@@ -209,7 +225,7 @@ namespace WinFormsApp
             }
         }
 
-        private async void BtnModificar_Click(object? sender,EventArgs e)
+        private async void BtnModificar_Click(object? sender, EventArgs e)
         {
             if (dgvDetalles.CurrentRow == null)
             {
@@ -248,7 +264,8 @@ namespace WinFormsApp
                 await CargarDetallesAsync(atencion.IdAtencion);
             }
         }
-        private async void BtnEliminar_Click( object? sender, EventArgs e)
+
+        private async void BtnEliminar_Click(object? sender, EventArgs e)
         {
             if (dgvDetalles.CurrentRow == null)
             {

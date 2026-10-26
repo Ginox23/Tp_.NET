@@ -1,4 +1,3 @@
-
 @page "/turnos-medico"
 
 @using DTOs
@@ -11,182 +10,268 @@
     @(Session.EsAdministrador ? "Todos los turnos" : "Mis turnos")
 </PageTitle>
 
-
-<div class="turnos-page">
-
-    <div class="turnos-header">
-
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
         <div>
-            <h1>
-                @(Session.EsAdministrador ? "Todos los turnos" : "Mis turnos asignados")
-            </h1>
-
-            <p>
+            <h2 class="mb-1">
+                @(Session.EsAdministrador ? "📋 Todos los Turnos del Sistema" : "🩺 Mis Turnos Asignados")
+            </h2>
+            <p class="text-muted mb-0">
                 @(Session.EsAdministrador
-                                ? "Consulta de todos los turnos registrados en el sistema."
-                                : "Consulta y gesti�n de tus turnos asignados.")
+                    ? "Consulta y administración de todos los turnos y sus prestaciones."
+                    : "Gestión de turnos, confirmación/cancelación y carga de prestaciones (Detalles de Atención).")
             </p>
         </div>
-
+        <button class="btn btn-outline-primary btn-sm" @onclick="LoadTurnos">
+            🔄 Actualizar
+        </button>
     </div>
-
 
     @if (loading)
     {
-        <div class="turnos-message">
-            <div class="turnos-loading">
-                <span class="loading-dot"></span>
-                Cargando turnos...
-            </div>
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p class="mt-2 text-muted">Cargando turnos...</p>
         </div>
     }
     else if (!string.IsNullOrEmpty(errorMessage))
     {
-        <div class="turnos-message turnos-error">
+        <div class="alert alert-danger">
             @errorMessage
         </div>
     }
     else if (turnos.Count == 0)
     {
-        <div class="turnos-message turnos-empty">
-            No hay turnos para mostrar.
+        <div class="alert alert-info text-center py-4">
+            No hay turnos registrados en este momento.
         </div>
     }
     else
     {
-        <div class="turnos-card">
-
-            <div class="turnos-table-container">
-
-                <table class="table turnos-table">
-
-                    <thead>
+        <div class="card shadow-sm border-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped align-middle mb-0">
+                    <thead class="table-dark">
                         <tr>
-
                             <th>Fecha</th>
                             <th>Hora</th>
                             <th>Paciente</th>
                             <th>DNI</th>
                             <th>Estado</th>
-
-                            @if (Session.EsMedico)
-                            {
-                                <th>Acciones</th>
-                            }
-
                             @if (Session.EsAdministrador)
                             {
-                                <th>M�dico</th>
-                                <th>Matr�cula</th>
+                                <th>Médico</th>
+                                <th>Matrícula</th>
                             }
-
                             <th>Nro. Ingreso</th>
-
+                            <th class="text-center">Prestaciones</th>
+                            @if (Session.EsMedico || Session.EsAdministrador)
+                            {
+                                <th class="text-center">Acciones</th>
+                            }
                         </tr>
                     </thead>
-
-
                     <tbody>
-
                         @foreach (var turno in turnos)
                         {
                             <tr>
-
+                                <td class="fw-bold">@turno.FechaAtencion.ToString("dd/MM/yyyy")</td>
+                                <td>@turno.HoraAtencion</td>
+                                <td>@turno.NombrePaciente @turno.ApellidoPaciente</td>
+                                <td>@turno.DniPaciente</td>
                                 <td>
-                                    @turno.FechaAtencion.ToString("dd/MM/yyyy")
-                                </td>
-
-                                <td>
-                                    @turno.HoraAtencion
-                                </td>
-
-                                <td>
-                                    @turno.NombrePaciente
-                                    @turno.ApellidoPaciente
-                                </td>
-
-                                <td>
-                                    @turno.DniPaciente
-                                </td>
-
-                                <td>
-                                    <span class="turno-estado
-                                            @(turno.Estado == "CONFIRMADA"
-                                                           ? "estado-confirmada"
-                                                           : turno.Estado == "CANCELADA"
-                                                           ? "estado-cancelada"
-                                                           : "estado-pendiente")">
-
-                                @turno.Estado 
+                                    <span class="badge @(turno.Estado == "CONFIRMADA" ? "bg-success" : (turno.Estado == "CANCELADA" ? "bg-danger" : "bg-warning text-dark"))">
+                                        @turno.Estado
                                     </span>
                                 </td>
-
-
-                        @if (Session.EsMedico)
+                                @if (Session.EsAdministrador)
                                 {
-                                    <td>
-
+                                    <td>@turno.NombreMedico</td>
+                                    <td>@turno.NroMatricula</td>
+                                }
+                                <td>#@turno.NroIngresoAtencion</td>
+                                <td class="text-center">
+                                    <button class="btn btn-outline-info btn-sm" @onclick="() => AbrirDetallesModal(turno)">
+                                        🩺 Detalles
+                                    </button>
+                                </td>
+                                @if (Session.EsMedico || Session.EsAdministrador)
+                                {
+                                    <td class="text-center">
                                         @if (turno.Estado == "PENDIENTE")
                                         {
-                                            <div class="turno-actions">
-
-                                                <button class="btn btn-success btn-sm"
-                                                        @onclick="() => ConfirmarTurno(turno.IdAtencion)">
-                                                    Confirmar
+                                            <div class="btn-group btn-group-sm">
+                                                <button class="btn btn-success" title="Confirmar" @onclick="() => ConfirmarTurno(turno.IdAtencion)">
+                                                    ✓ Confirmar
                                                 </button>
-
-                                                <button class="btn btn-danger btn-sm"
-                                                        @onclick="() => CancelarTurno(turno.IdAtencion)">
-                                                    Cancelar
+                                                <button class="btn btn-danger" title="Cancelar" @onclick="() => CancelarTurno(turno.IdAtencion)">
+                                                    ✗ Cancelar
                                                 </button>
-
                                             </div>
                                         }
                                         else
                                         {
-                                            <span class="no-action">-</span>
+                                            <span class="text-muted">-</span>
                                         }
-
                                     </td>
                                 }
-
-
-                                @if (Session.EsAdministrador)
-                                {
-                                    <td>
-                                        @turno.NombreMedico
-                                    </td>
-
-                                    <td>
-                                        @turno.NroMatricula
-                                    </td>
-                                }
-
-
-                                <td>
-                                    @turno.NroIngresoAtencion
-                                </td>
-
                             </tr>
                         }
-
                     </tbody>
-
                 </table>
-
             </div>
-
         </div>
     }
 
-</div>
+    <!-- Modal Maestro-Detalle: DetalleAtencion -->
+    @if (turnoSeleccionado != null)
+    {
+        <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content shadow">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title">
+                            🩺 Prestaciones y Detalles de Atención (#@turnoSeleccionado.IdAtencion)
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" @onclick="CerrarModalDetalles"></button>
+                    </div>
+                    <div class="modal-body">
+                        <!-- Datos de la cabecera / Maestro -->
+                        <div class="p-3 bg-light rounded mb-3 border">
+                            <div class="row g-2">
+                                <div class="col-sm-6">
+                                    <strong>Paciente:</strong> @turnoSeleccionado.NombrePaciente @turnoSeleccionado.ApellidoPaciente (DNI: @turnoSeleccionado.DniPaciente)
+                                </div>
+                                <div class="col-sm-6">
+                                    <strong>Fecha / Hora:</strong> @turnoSeleccionado.FechaAtencion.ToString("dd/MM/yyyy") - @turnoSeleccionado.HoraAtencion
+                                </div>
+                                <div class="col-sm-6">
+                                    <strong>Estado:</strong> <span class="badge bg-secondary">@turnoSeleccionado.Estado</span>
+                                </div>
+                                <div class="col-sm-6">
+                                    <strong>Nro. Ingreso:</strong> #@turnoSeleccionado.NroIngresoAtencion
+                                </div>
+                            </div>
+                        </div>
 
+                        @if (!string.IsNullOrEmpty(mensajeDetalleError))
+                        {
+                            <div class="alert alert-danger py-2">@mensajeDetalleError</div>
+                        }
+
+                        @if (!string.IsNullOrEmpty(mensajeDetalleExito))
+                        {
+                            <div class="alert alert-success py-2">@mensajeDetalleExito</div>
+                        }
+
+                        <!-- Formulario para agregar nuevo ítem de detalle -->
+                        <div class="card p-3 mb-3 border">
+                            <h6 class="fw-bold mb-2">➕ Agregar Prestación / Ítem</h6>
+                            <div class="row g-2 align-items-end">
+                                <div class="col-md-5">
+                                    <label class="form-label small fw-bold">Descripción del Concepto</label>
+                                    <input class="form-control form-control-sm" @bind="nuevoDetalleDesc" placeholder="Ej: Consulta, Ecografía, Insumos" />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label small fw-bold">Cantidad</label>
+                                    <input type="number" min="1" class="form-control form-control-sm" @bind="nuevoDetalleCant" />
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small fw-bold">Precio Unitario ($)</label>
+                                    <input type="number" step="0.01" min="0" class="form-control form-control-sm" @bind="nuevoDetallePrecio" />
+                                </div>
+                                <div class="col-md-2">
+                                    <button class="btn btn-primary btn-sm w-100" @onclick="AgregarDetalle" disabled="@guardandoDetalle">
+                                        @(guardandoDetalle ? "..." : "Agregar")
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Grilla de Detalles -->
+                        <h6 class="fw-bold mb-2">📋 Ítems Registrados</h6>
+                        @if (cargandoDetalles)
+                        {
+                            <div class="text-center py-3">
+                                <div class="spinner-border spinner-border-sm text-primary"></div>
+                                <span class="ms-2 text-muted">Cargando detalles...</span>
+                            </div>
+                        }
+                        else if (detallesAtencion.Count == 0)
+                        {
+                            <div class="alert alert-light border text-center text-muted py-3">
+                                No hay prestaciones registradas para esta atención.
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-sm table-bordered align-middle">
+                                    <thead class="table-secondary">
+                                        <tr>
+                                            <th>Descripción</th>
+                                            <th class="text-center" style="width: 80px;">Cant.</th>
+                                            <th class="text-end" style="width: 120px;">Precio Unit.</th>
+                                            <th class="text-end" style="width: 120px;">Subtotal</th>
+                                            <th class="text-center" style="width: 60px;">Acción</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var d in detallesAtencion)
+                                        {
+                                            <tr>
+                                                <td>@d.Descripcion</td>
+                                                <td class="text-center">@d.Cantidad</td>
+                                                <td class="text-end">@d.PrecioUnitario.ToString("C2")</td>
+                                                <td class="text-end fw-bold">@d.Subtotal.ToString("C2")</td>
+                                                <td class="text-center">
+                                                    <button class="btn btn-outline-danger btn-sm py-0 px-1" title="Eliminar ítem" @onclick="() => EliminarDetalle(d.IdDetalleAtencion)">
+                                                        🗑️
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                    <tfoot>
+                                        <tr class="table-primary fw-bold">
+                                            <td colspan="3" class="text-end">TOTAL FACTURADO:</td>
+                                            <td class="text-end">@detallesAtencion.Sum(d => d.Subtotal).ToString("C2")</td>
+                                            <td></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        }
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" @onclick="CerrarModalDetalles">Cerrar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
 
 @code {
     private List<TurnoDTO> turnos = new();
-
     private bool loading = true;
     private string errorMessage = string.Empty;
+
+    // Maestro - Detalle
+    private TurnoDTO? turnoSeleccionado;
+    private List<DetalleAtencionDTO> detallesAtencion = new();
+    private bool cargandoDetalles = false;
+    private bool guardandoDetalle = false;
+    private string nuevoDetalleDesc = string.Empty;
+    private int nuevoDetalleCant = 1;
+    private decimal nuevoDetallePrecio = 0m;
+    private string? mensajeDetalleError;
+    private string? mensajeDetalleExito;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadTurnos();
+    }
 
     private async Task LoadTurnos()
     {
@@ -197,35 +282,24 @@
 
             if (Session.EsAdministrador)
             {
-                var resultado = await AtencionApiClient.GetAllAsync(
-                    Session.Usuario?.Token);
-
-                turnos = resultado
-                            .OrderBy(t => t.FechaAtencion)
-                            .ThenBy(t => t.HoraAtencion)
-                            .ToList();
+                var resultado = await AtencionApiClient.GetAllAsync(Session.Usuario?.Token);
+                turnos = resultado.OrderByDescending(t => t.FechaAtencion).ThenBy(t => t.HoraAtencion).ToList();
             }
             else if (Session.EsMedico)
             {
                 var nroMatricula = Session.Usuario?.IdentificadorEspecifico;
-
                 if (string.IsNullOrWhiteSpace(nroMatricula))
                 {
-                    errorMessage = "No se pudo obtener la matr�cula del m�dico.";
+                    errorMessage = "No se pudo obtener la matrícula del médico logueado.";
                     return;
                 }
 
-                var resultado = await AtencionApiClient
-                    .GetByMedicoAsync(nroMatricula, Session.Usuario?.Token);
-
-                turnos = resultado
-                            .OrderBy(t => t.FechaAtencion)
-                            .ThenBy(t => t.HoraAtencion)
-                            .ToList();
+                var resultado = await AtencionApiClient.GetByMedicoAsync(nroMatricula, Session.Usuario?.Token);
+                turnos = resultado.OrderByDescending(t => t.FechaAtencion).ThenBy(t => t.HoraAtencion).ToList();
             }
             else
             {
-                errorMessage = "No tiene permisos para consultar turnos.";
+                errorMessage = "No tiene permisos para consultar esta sección.";
             }
         }
         catch (Exception ex)
@@ -238,25 +312,16 @@
         }
     }
 
-    protected override async Task OnInitializedAsync()
-    {
-        await LoadTurnos();
-    }
-
     public async Task ConfirmarTurno(int idAtencion)
     {
         try
         {
-            await AtencionApiClient.ConfirmarAsync(
-                idAtencion,
-                Session.Usuario?.Token);
-
+            await AtencionApiClient.ConfirmarAsync(idAtencion, Session.Usuario?.Token);
             await LoadTurnos();
         }
         catch (Exception ex)
         {
-            errorMessage =
-                $"Error al confirmar el turno: {ex.Message}";
+            errorMessage = $"Error al confirmar el turno: {ex.Message}";
         }
     }
 
@@ -264,17 +329,116 @@
     {
         try
         {
-            await AtencionApiClient.CancelarAsync(
-                idAtencion,
-                Session.Usuario?.Token);
-
+            await AtencionApiClient.CancelarAsync(idAtencion, Session.Usuario?.Token);
             await LoadTurnos();
         }
         catch (Exception ex)
         {
-            errorMessage =
-                $"Error al cancelar el turno: {ex.Message}";
+            errorMessage = $"Error al cancelar el turno: {ex.Message}";
+        }
+    }
+
+    private async Task AbrirDetallesModal(TurnoDTO turno)
+    {
+        turnoSeleccionado = turno;
+        mensajeDetalleError = null;
+        mensajeDetalleExito = null;
+        nuevoDetalleDesc = "Consulta Médica";
+        nuevoDetalleCant = 1;
+        nuevoDetallePrecio = 12000m;
+        await CargarDetalles(turno.IdAtencion);
+    }
+
+    private void CerrarModalDetalles()
+    {
+        turnoSeleccionado = null;
+        detallesAtencion.Clear();
+    }
+
+    private async Task CargarDetalles(int idAtencion)
+    {
+        cargandoDetalles = true;
+        try
+        {
+            var res = await DetalleAtencionApiClient.GetByAtencionAsync(idAtencion, Session.Usuario?.Token);
+            detallesAtencion = res.ToList();
+        }
+        catch (Exception ex)
+        {
+            mensajeDetalleError = "Error al cargar los detalles: " + ex.Message;
+        }
+        finally
+        {
+            cargandoDetalles = false;
+        }
+    }
+
+    private async Task AgregarDetalle()
+    {
+        if (turnoSeleccionado == null) return;
+        mensajeDetalleError = null;
+        mensajeDetalleExito = null;
+
+        if (string.IsNullOrWhiteSpace(nuevoDetalleDesc))
+        {
+            mensajeDetalleError = "Ingrese la descripción de la prestación.";
+            return;
+        }
+
+        if (nuevoDetalleCant <= 0)
+        {
+            mensajeDetalleError = "La cantidad debe ser mayor a 0.";
+            return;
+        }
+
+        if (nuevoDetallePrecio < 0)
+        {
+            mensajeDetalleError = "El precio no puede ser negativo.";
+            return;
+        }
+
+        try
+        {
+            guardandoDetalle = true;
+            var dto = new DetalleAtencionDTO
+            {
+                Descripcion = nuevoDetalleDesc.Trim(),
+                Cantidad = nuevoDetalleCant,
+                PrecioUnitario = nuevoDetallePrecio
+            };
+
+            await DetalleAtencionApiClient.AddAsync(turnoSeleccionado.IdAtencion, dto, Session.Usuario?.Token);
+            mensajeDetalleExito = "Prestación agregada con éxito.";
+            nuevoDetalleDesc = string.Empty;
+            nuevoDetalleCant = 1;
+            nuevoDetallePrecio = 0m;
+            await CargarDetalles(turnoSeleccionado.IdAtencion);
+        }
+        catch (Exception ex)
+        {
+            mensajeDetalleError = "Error al guardar el detalle: " + ex.Message;
+        }
+        finally
+        {
+            guardandoDetalle = false;
+        }
+    }
+
+    private async Task EliminarDetalle(int idDetalle)
+    {
+        if (turnoSeleccionado == null) return;
+        mensajeDetalleError = null;
+        mensajeDetalleExito = null;
+
+        try
+        {
+            await DetalleAtencionApiClient.DeleteAsync(idDetalle, Session.Usuario?.Token);
+            mensajeDetalleExito = "Prestación eliminada.";
+            await CargarDetalles(turnoSeleccionado.IdAtencion);
+        }
+        catch (Exception ex)
+        {
+            mensajeDetalleError = "Error al eliminar el detalle: " + ex.Message;
         }
     }
 }
-

@@ -10,7 +10,7 @@ using DTOs;
 
 namespace WinFormsApp
 {
-    public static class ApiClient
+    public static partial class ApiClient
     {
         private static readonly HttpClient _httpClient = new HttpClient
         {

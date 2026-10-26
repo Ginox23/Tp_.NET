@@ -1,4 +1,4 @@
-﻿using Application.Services;
+using Application.Services;
 using Data;
 using Domain.Model;
 using DTOs;
@@ -10,7 +10,7 @@ namespace WebAPI
     {
         public static void MapUsuarioEndpoints(this WebApplication app)
         {
-            // GET /usuarios (permite filtrar opcionalmente por ?rol=PACIENTE o ?rol=MEDICO)
+            // GET /usuarios
             app.MapGet("/usuarios", async (string? rol, TurnosMedicosContext context) =>
             {
                 var query = context.Usuarios.AsQueryable();
@@ -22,6 +22,7 @@ namespace WebAPI
                 var dtos = usuarios.Select(u => MapearUsuarioDTO(u)).ToList();
                 return Results.Ok(dtos);
             })
+            .RequireAuthorization(policy => policy.RequireRole("ADMIN"))
             .WithName("GetAllUsuarios")
             .WithOpenApi();
 
@@ -36,33 +37,38 @@ namespace WebAPI
 
                 return Results.Ok(MapearUsuarioDTO(usuario));
             })
+            .RequireAuthorization(policy => policy.RequireRole("ADMIN"))
             .WithName("GetUsuarioByNombre")
             .WithOpenApi();
 
             app.MapGet("/usuarios/pendientes", async (IUsuarioService usuarioService) =>
             {
                 var usuarios = await usuarioService.GetPendientesAsync();
-
                 return Results.Ok(usuarios);
-            }).RequireAuthorization(policy => policy.RequireRole("ADMIN")) .WithName("GetUsuariosPendientes") .WithOpenApi();
+            })
+            .RequireAuthorization(policy => policy.RequireRole("ADMIN"))
+            .WithName("GetUsuariosPendientes")
+            .WithOpenApi();
 
-            app.MapDelete("/usuarios/{idUsuario}/rechazar",async (int idUsuario, IUsuarioService usuarioService) =>
+            app.MapDelete("/usuarios/{idUsuario}/rechazar", async (int idUsuario, IUsuarioService usuarioService) =>
             {
                 try
                 {
                     await usuarioService.RechazarAsync(idUsuario);
-
-                    return Results.Ok(new {mensaje = "Registro rechazado correctamente."});
+                    return Results.Ok(new { mensaje = "Registro rechazado correctamente." });
                 }
                 catch (ArgumentException ex)
                 {
-                    return Results.NotFound(new{error = ex.Message});
+                    return Results.NotFound(new { error = ex.Message });
                 }
                 catch (InvalidOperationException ex)
                 {
-                    return Results.BadRequest(new{error = ex.Message});
+                    return Results.BadRequest(new { error = ex.Message });
                 }
-            }).RequireAuthorization(policy => policy.RequireRole("ADMIN")).WithName("RechazarUsuarioPendiente").WithOpenApi();
+            })
+            .RequireAuthorization(policy => policy.RequireRole("ADMIN"))
+            .WithName("RechazarUsuarioPendiente")
+            .WithOpenApi();
 
             // PUT /usuarios/{nombreUsuario}/baja-logica
             app.MapPut("/usuarios/{nombreUsuario}/baja-logica", async (string nombreUsuario, TurnosMedicosContext context) =>
@@ -83,11 +89,11 @@ namespace WebAPI
 
                 return Results.Ok(new { mensaje = $"El usuario '{usuario.NombreUsuario}' fue dado de baja lógica correctamente.", activo = false });
             })
+            .RequireAuthorization(policy => policy.RequireRole("ADMIN"))
             .WithName("BajaLogicaUsuario")
             .WithOpenApi();
 
             // PUT /usuarios/{nombreUsuario}/activar
-            // Deberia ser patch?
             app.MapPut("/usuarios/{nombreUsuario}/activar", async (string nombreUsuario, TurnosMedicosContext context) =>
             {
                 var usuario = await context.Usuarios.FirstOrDefaultAsync(u => u.NombreUsuario.ToLower() == nombreUsuario.ToLower());
@@ -100,7 +106,8 @@ namespace WebAPI
                 await context.SaveChangesAsync();
 
                 return Results.Ok(new { mensaje = $"El usuario '{usuario.NombreUsuario}' fue reactivado correctamente.", activo = true });
-            }).RequireAuthorization(policy => policy.RequireRole("ADMIN"))
+            })
+            .RequireAuthorization(policy => policy.RequireRole("ADMIN"))
             .WithName("ActivarUsuario")
             .WithOpenApi();
         }
