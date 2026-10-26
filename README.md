@@ -97,7 +97,7 @@ classDiagram
 - `Subtotal` es un atributo calculado mediante `Cantidad * PrecioUnitario`.
 - `EstadoAtencion` define los estados posibles de una atención: `PENDIENTE`, `CONFIRMADA` y `CANCELADA`.
 - La herencia se implementa mediante la estrategia TPH de Entity Framework Core, por lo que los tipos de usuario se almacenan en una misma tabla física.
-```
+``
 
 
 ## Modelo de Datos
@@ -108,62 +108,7 @@ La base de datos del sistema de Turnos Médicos se implementa mediante Entity Fr
 
 ### Diagrama de tablas y relaciones
 
-```mermaid
-erDiagram
-    ESPECIALIDADES ||--o{ USUARIOS : "especialidad"
-    USUARIOS ||--o{ ATENCIONES : "paciente"
-    USUARIOS ||--o{ ATENCIONES : "medico"
-    ATENCIONES ||--o{ DETALLE_ATENCION : "contiene"
-
-    USUARIOS {
-        int IdUsuario PK
-        string NombreUsuario
-        string Contrasena
-        string Rol
-        string Discriminator
-        string NroMatricula
-        string NombreMedico
-        string ApellidoMedico
-        string TelefonoMedico
-        int IdEspecialidad FK
-        string NombrePaciente
-        string ApellidoPaciente
-        string DireccionPaciente
-        string TelefonoPaciente
-        string EmailPaciente
-        datetime FechaNacPaciente
-        string DniPaciente
-        datetime FechaAltaPaciente
-        string Nombre
-        string Apellido
-        string Telefono
-        boolean Activo
-    }
-
-    ESPECIALIDADES {
-        int IdEspecialidad PK
-        string NombreEspecialidad
-        string Description
-    }
-
-    ATENCIONES {
-        int IdAtencion PK
-        datetime FechaAtencion
-        string HoraAtencion
-        int NroIngresoAtencion
-        int IdPaciente FK
-        int IdMedico FK
-        string Estado
-    }
-
-    DETALLE_ATENCION {
-        int IdDetalleAtencion PK
-        int IdAtencion FK
-        string Descripcion
-        int Cantidad
-        decimal PrecioUnitario
-    }
-```
+![imagen del modelo](./DiagramaBd.png)
 
 **Descripción del modelo de datos**
 
