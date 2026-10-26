@@ -108,12 +108,9 @@ La base de datos del sistema de Turnos Médicos se implementa mediante Entity Fr
 
 ### Diagrama de tablas y relaciones
 
-El siguiente diagrama representa las principales tablas, sus claves primarias (PK), claves foráneas (FK) y relaciones.
-
 ```mermaid
 erDiagram
-
-    ESPECIALIDADES ||--o{ USUARIOS : "especialidad del medico"
+    ESPECIALIDADES ||--o{ USUARIOS : "especialidad"
     USUARIOS ||--o{ ATENCIONES : "paciente"
     USUARIOS ||--o{ ATENCIONES : "medico"
     ATENCIONES ||--o{ DETALLE_ATENCION : "contiene"
@@ -123,34 +120,40 @@ erDiagram
         string NombreUsuario
         string Contrasena
         string Rol
+        string Discriminator
+        string NroMatricula
+        string NombreMedico
+        string ApellidoMedico
+        string TelefonoMedico
+        int IdEspecialidad FK
+        string NombrePaciente
+        string ApellidoPaciente
+        string DireccionPaciente
+        string TelefonoPaciente
+        string EmailPaciente
+        datetime FechaNacPaciente
+        string DniPaciente
+        datetime FechaAltaPaciente
         string Nombre
         string Apellido
         string Telefono
         boolean Activo
-        string Discriminator
-        string NroMatricula
-        int IdEspecialidad FK
-        string DireccionPaciente
-        string EmailPaciente
-        string DniPaciente
-        date FechaNacPaciente
-        date FechaAltaPaciente
     }
 
     ESPECIALIDADES {
         int IdEspecialidad PK
-        string NombreEspecialidad UK
+        string NombreEspecialidad
         string Description
     }
 
     ATENCIONES {
         int IdAtencion PK
-        int NroIngresoAtencion
         datetime FechaAtencion
         string HoraAtencion
-        string Estado
+        int NroIngresoAtencion
         int IdPaciente FK
         int IdMedico FK
+        string Estado
     }
 
     DETALLE_ATENCION {
@@ -161,77 +164,15 @@ erDiagram
         decimal PrecioUnitario
     }
 ```
-### Modelo E-R
 
-```mermaid
-erDiagram
-    USUARIOS ||--o{ ATENCIONES : paciente
-    USUARIOS ||--o{ ATENCIONES : medico
-    ESPECIALIDADES ||--o{ USUARIOS : especialidad
-    ATENCIONES ||--o{ DETALLE_ATENCION : contiene
-```
+**Descripción del modelo de datos**
 
-### Descripción de las tablas
+El modelo de datos representa la estructura de la base de datos del sistema de Turnos Médicos, implementada en SQL Server mediante Entity Framework Core.
 
-#### 1. Usuarios
+La base de datos está compuesta por cuatro tablas principales: `Usuarios`, `Especialidades`, `Atenciones` y `DetalleAtencion`.
 
-Almacena la información común de los usuarios del sistema. Se utiliza la estrategia de herencia **TPH (Table-per-Hierarchy)** de Entity Framework Core, por lo que los usuarios de tipo paciente, médico y administrador se almacenan en una misma tabla.
+La tabla `Usuarios` almacena la información de los pacientes, médicos y administradores mediante la estrategia de herencia TPH (*Table Per Hierarchy*), utilizando el campo `Discriminator` para identificar el tipo de usuario. La tabla `Especialidades` almacena las especialidades médicas y se relaciona con los usuarios que desempeñan el rol de médico.
 
-- **PK:** `IdUsuario`.
-- Contiene los datos comunes de autenticación, como el nombre de usuario y la contraseña almacenada mediante hash.
-- La columna discriminadora permite identificar si el registro corresponde a un paciente, médico o administrador.
-- Los atributos específicos de cada tipo de usuario se almacenan en esta misma tabla.
+La tabla `Atenciones` registra los turnos médicos, incluyendo la fecha, hora, número de ingreso, estado y las referencias al paciente y al médico correspondientes. Por su parte, `DetalleAtencion` permite registrar los conceptos asociados a cada atención, junto con su descripción, cantidad y precio unitario.
 
-#### 2. Especialidades
-
-Almacena las especialidades médicas disponibles en el sistema.
-
-- **PK:** `IdEspecialidad`.
-- Contiene el nombre y la descripción de la especialidad.
-- Se relaciona con los médicos que pertenecen a ella.
-
-#### 3. Atenciones
-
-Representa los turnos médicos solicitados por los pacientes y atendidos por los médicos.
-
-- **PK:** `IdAtencion`.
-- `NroIngresoAtencion`: número de ingreso asignado a la atención.
-- `FechaAtencion` y `HoraAtencion`: fecha y horario del turno.
-- `Estado`: estado actual de la atención.
-- **FK:** `IdPaciente`, que referencia al usuario correspondiente a un paciente.
-- **FK:** `IdMedico`, que referencia al usuario correspondiente a un médico.
-
-Los estados de las atenciones contemplados en el sistema son `PENDIENTE`, `CONFIRMADA` y `CANCELADA`.
-
-#### 4. DetalleAtencion
-
-Almacena los detalles asociados a una atención.
-
-- **PK:** `IdDetalleAtencion`.
-- **FK:** `IdAtencion`, que referencia a la atención correspondiente.
-- `Descripcion`: descripción del detalle.
-- `Cantidad`: cantidad registrada.
-- `PrecioUnitario`: precio unitario del detalle.
-
-El subtotal puede calcularse a partir de la cantidad y el precio unitario, según la implementación de la entidad.
-
-### Relaciones y cardinalidades
-
-- **Usuario – Atención (paciente):** un paciente puede solicitar varias atenciones; cada atención tiene un único paciente.
-- **Usuario – Atención (médico):** un médico puede atender varias atenciones; cada atención tiene un único médico.
-- **Especialidad – Usuario (médico):** una especialidad puede estar asociada a varios médicos; cada médico pertenece a una especialidad.
-- **Atención – DetalleAtencion:** una atención puede contener varios detalles; cada detalle pertenece a una única atención.
-
-Las relaciones entre pacientes, médicos y atenciones se implementan mediante claves foráneas. La relación entre `Atencion` y `DetalleAtencion` admite eliminación en cascada de los detalles al eliminar su atención, conforme a la configuración implementada.
-
-### Consideraciones del modelo
-
-- **Herencia TPH:** `Usuario`, `Medico`, `Paciente` y `Administrador` comparten la tabla `Usuarios`. La columna `Discriminator` identifica el tipo de usuario.
-- **Atenciones:** cada atención está asociada obligatoriamente a un paciente y a un médico. Las claves foráneas `IdPaciente` e `IdMedico` referencian `Usuarios.IdUsuario`.
-- **Detalles de atención:** una atención puede tener varios detalles, y cada detalle pertenece a una única atención. La eliminación de una atención elimina también sus detalles asociados.
-- **Subtotal:** se calcula mediante `Cantidad * PrecioUnitario`; no se considera una columna persistida según la propiedad mostrada en el código.
-- **Estados:** las atenciones pueden estar `PENDIENTE`, `CONFIRMADA` o `CANCELADA`. El estado se almacena como texto en la base de datos.
-- **Integridad referencial:** las relaciones de las atenciones con pacientes y médicos utilizan eliminación restringida, mientras que los detalles se eliminan en cascada.
-
-
-
+Las relaciones entre las tablas se establecen mediante claves primarias y foráneas, garantizando la integridad referencial de los datos. Además, la relación entre `Atenciones` y `DetalleAtencion` permite eliminar los detalles asociados cuando se elimina una atención, de acuerdo con la configuración de Entity Framework Core.
