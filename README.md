@@ -112,6 +112,7 @@ El siguiente diagrama representa las principales tablas, sus claves primarias (P
 
 ```mermaid
 erDiagram
+
     ESPECIALIDADES ||--o{ USUARIOS : "especialidad del medico"
     USUARIOS ||--o{ ATENCIONES : "paciente"
     USUARIOS ||--o{ ATENCIONES : "medico"
@@ -159,6 +160,15 @@ erDiagram
         int Cantidad
         decimal PrecioUnitario
     }
+```
+### Modelo E-R
+
+```mermaid
+erDiagram
+    USUARIOS ||--o{ ATENCIONES : paciente
+    USUARIOS ||--o{ ATENCIONES : medico
+    ESPECIALIDADES ||--o{ USUARIOS : especialidad
+    ATENCIONES ||--o{ DETALLE_ATENCION : contiene
 ```
 
 ### Descripción de las tablas
