@@ -15,7 +15,7 @@
         <h1>Solicitar turno</h1>
 
         <p>
-            SeleccionÃ¡ una especialidad, mÃ©dico, fecha y horario para agendar tu consulta mÃ©dica (turnos de 15 minutos de 08:00 a 19:45 hs).
+            Seleccioná una especialidad, médico, fecha y horario para agendar tu consulta médica (turnos de 15 minutos de 08:00 a 19:45 hs).
         </p>
     </div>
 
@@ -28,7 +28,7 @@
     else if (loading)
     {
         <div class="crear-turno-message">
-            Cargando especialidades y mÃ©dicos...
+            Cargando especialidades y médicos...
         </div>
     }
     else
@@ -50,10 +50,10 @@
 
             <div class="crear-turno-field">
                 <label class="form-label">
-                    MÃ©dico *
+                    Médico *
                 </label>
                 <select class="form-select" @bind="nroMatricula">
-                    <option value="">-- Seleccione un mÃ©dico --</option>
+                    <option value="">-- Seleccione un médico --</option>
                     @foreach (var medico in medicosFiltrados)
                     {
                         <option value="@medico.NroMatricula">
@@ -168,7 +168,7 @@
 
             if (Session.Usuario == null)
             {
-                errorMessage = "No se pudo identificar al usuario en sesiÃ³n.";
+                errorMessage = "No se pudo identificar al usuario en sesión.";
                 return;
             }
 
@@ -224,7 +224,7 @@
 
             if (string.IsNullOrWhiteSpace(nroMatricula))
             {
-                errorMessage = "Debe seleccionar un mÃ©dico.";
+                errorMessage = "Debe seleccionar un médico.";
                 return;
             }
 
@@ -259,7 +259,7 @@
                 Session.Usuario?.Token);
 
             mensaje =
-                $"Â¡Turno agendado con Ã©xito para el {fechaHoraCompleta:dd/MM/yyyy HH:mm} hs! " +
+                $"¡Turno agendado con éxito para el {fechaHoraCompleta:dd/MM/yyyy HH:mm} hs! " +
                 $"Estado: {turno.Estado}";
 
             nroMatricula = string.Empty;
