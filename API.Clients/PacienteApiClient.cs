@@ -56,10 +56,15 @@ namespace API.Clients
                     {
                         throw new Exception(errorProp.GetString() ?? "Error al registrar el paciente.");
                     }
+                    if (doc.RootElement.TryGetProperty("mensaje", out var mensajeProp))
+                    {
+                        throw new Exception(mensajeProp.GetString() ?? "Error al registrar el paciente.");
+                    }
                 }
                 catch (JsonException) { }
 
-                throw new Exception($"Error al crear el paciente: {error}");
+                var detalle = string.IsNullOrWhiteSpace(error) ? response.StatusCode.ToString() : error;
+                throw new Exception($"Error al crear el paciente: {detalle}");
             }
 
             return await response.Content.ReadFromJsonAsync<PacienteDTO>()

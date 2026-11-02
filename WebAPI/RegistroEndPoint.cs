@@ -1,4 +1,4 @@
-﻿using Application.Services;
+using Application.Services;
 using DTOs;
 
 namespace WebAPI
@@ -35,7 +35,8 @@ namespace WebAPI
                             mensaje = ex.Message
                         });
                     }
-                });
+                })
+            .AllowAnonymous();
 
             app.MapPost("/api/auth/registro/medico",
                 async (
@@ -65,7 +66,8 @@ namespace WebAPI
                             mensaje = ex.Message
                         });
                     }
-                });
+                })
+            .AllowAnonymous();
         }
     }
 }

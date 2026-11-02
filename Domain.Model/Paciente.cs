@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Text.RegularExpressions;
 
 namespace Domain.Model
@@ -65,8 +65,8 @@ namespace Domain.Model
         {
             if (string.IsNullOrWhiteSpace(dni))
                 throw new ArgumentException("El DNI no puede ser nulo o vacío.", nameof(dni));
-            if (dni.Length != 8)
-                throw new ArgumentException("El DNI debe tener 8 dígitos.", nameof(dni));
+            if (dni.Length < 7 || dni.Length > 8)
+                throw new ArgumentException("El DNI debe tener entre 7 y 8 dígitos.", nameof(dni));
             DniPaciente = dni;
         }
 
